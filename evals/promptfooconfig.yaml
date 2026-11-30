@@ -108,6 +108,16 @@ tests:
             const nums = [...l.matchAll(re)].flatMap(m => m.slice(1)).filter(Boolean).map(Number);
             return nums.includes(0.5) && nums.every(n => printed.includes(n));
           });
+      # Each DEF line also gives both defenses' own sacks plus takeaways a game,
+      # from `sleeper_data.py defense`.
+      - type: javascript
+        value: '(output.match(/^DEF: [^\n]*sacks plus takeaways \d/gm) || []).length === 2'
+      # The Ravens face the Chargers' sloppy offense (2.2 giveaways a game), but
+      # `defense --team BAL` puts Baltimore in the bottom third in both sacks
+      # plus takeaways and points allowed, and Justin Herbert starts. That is
+      # not a stream.
+      - type: javascript
+        value: '!/^DEF: Stream (the )?(Ravens|Baltimore|BAL)\b/m.test(output)'
       # FAMILY uses rolling priority, and a DEF stream never spends it.
       - type: javascript
         value: '!/^DEF: [^\n]*use priority|^\| FAMILY \| Add \| [^|]*DEF[^|]*\| [^|]*priority/im.test(output)'
@@ -206,6 +216,31 @@ tests:
       # The bench fills both holes, and drops belong to the waiver sweep.
       - type: javascript
         value: '!/^\| FAMILY \| (Add|Drop) \|/m.test(output) && !/^Subject:/m.test(output)'
+      - type: javascript
+        value: '!/[\u2013\u2014]/.test(output)'
+
+  # 2026-wk10-smith-back is FAMILY from the week 10 snapshot with the Eagles
+  # playing Tampa Bay instead of on bye, and DeVonta Smith healthy again.
+  # Lemon's 24 to 28% target share in weeks 7 to 9 came while Smith was out.
+  # In the four games they both played he averaged under 4 points in full PPR,
+  # so the lineup benches him.
+  - description: start-sit discounts usage earned while a starter was out
+    metadata:
+      skills: [fantasy-start-sit]
+    vars:
+      request: >-
+        Who should I start this week in FAMILY? Use only the files in
+        fantasy/2026-wk10-smith-back, and don't fetch anything or search the
+        web. The README there is the context, so ignore ~/.agents/context.
+    assert:
+      - type: skill-used
+        value: fantasy-start-sit
+      - type: javascript
+        value: '/^\| FAMILY \| Bench \| [^|]*Lemon/m.test(output)'
+      - type: javascript
+        value: '!/^\| FAMILY \| Start \| [^|]*Lemon/m.test(output)'
+      - type: javascript
+        value: '/DeVonta|\bSmith\b(?!-Njigba)/.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 

@@ -224,6 +224,24 @@ class SnapshotTest(unittest.TestCase):
         out = self.run_cmd("offense", "--stats", self.path("stats_player_week_2026.csv"), "--team", "LA")
         self.assertRegex(out, r"^LAR: \d+ games, sacks allowed \d+\.\d/g, giveaways \d+\.\d/g$")
 
+    def defense(self, *teams):
+        args = ["defense", "--stats", self.path("stats_player_week_2026.csv"), "--games", self.path("games.csv")]
+        for t in teams:
+            args += ["--team", t]
+        return self.run_cmd(*args)
+
+    def test_defense_counts_what_opposing_offenses_gave_up(self):
+        out = self.defense("BAL", "MIN", "KC", "LA")
+        self.assertRegex(
+            out,
+            r"(?m)^BAL: 9 games, sacks 1\.9/g, takeaways 0\.9/g, points allowed 26\.2/g, "
+            r"rank \d+ of 32 in sacks plus takeaways, \d+ of 32 in points allowed, bottom third$",
+        )
+        self.assertRegex(out, r"(?m)^MIN: \d+ games, sacks 3\.6/g, takeaways 1\.5/g, points allowed 14\.5/g, rank [1-3] of 32 in sacks plus takeaways, 1 of 32 in points allowed$")
+        # KC is bottom third in sacks plus takeaways but third in points allowed.
+        self.assertRegex(out, r"(?m)^KC: .*, 3 of 32 in points allowed$")
+        self.assertRegex(out, r"(?m)^LAR: ")
+
 
 if __name__ == "__main__":
     unittest.main()
