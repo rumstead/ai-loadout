@@ -17,6 +17,7 @@ the same against a live fetch or a saved snapshot.
     sleeper_data.py free-agents --stats S.csv --snaps N.csv --players players.json \\
         --rosters R.json --games games.csv --season 2026 --week 10 --rec 1
     sleeper_data.py offense --stats S.csv --team NYJ [--team ...]
+    sleeper_data.py defense --stats S.csv --games games.csv --team BAL [--team ...]
     sleeper_data.py bench-audit --league L.json --rosters R.json --players players.json \\
         --stats S.csv --snaps N.csv --week 10 --owner USER_ID
 """
@@ -388,6 +389,55 @@ def cmd_offense(args):
         print(f"{team}: {len(games)} games, sacks allowed {sacks / n:.1f}/g, giveaways {giveaways / n:.1f}/g")
 
 
+def cmd_defense(args):
+    """A defense's own sacks and takeaways per game, counted from what each
+    opposing offense gave up against it, and its points allowed per game, with
+    its league rank in each. Rank 1 is the best defense. A defense in the bottom
+    third in both is flagged."""
+    stats = read_csv(args.stats)
+    lost = [c for c in (stats[0].keys() if stats else []) if c.endswith("fumbles_lost")]
+    games, sacks, takeaways = {}, {}, {}
+    for r in stats:
+        if r.get("season_type", "REG") != "REG" or not r.get("opponent_team"):
+            continue
+        team = team_code(r["opponent_team"])
+        games.setdefault(team, set()).add(r["week"])
+        sacks[team] = sacks.get(team, 0.0) + fnum(r["sacks_suffered"])
+        takeaways[team] = takeaways.get(team, 0.0) + fnum(r["passing_interceptions"]) + sum(fnum(r[c]) for c in lost)
+    allowed = {}
+    for g in read_csv(args.games):
+        if g["game_type"] != "REG" or g["home_score"] == "" or g["away_score"] == "":
+            continue
+        allowed.setdefault(team_code(g["home_team"]), []).append(fnum(g["away_score"]))
+        allowed.setdefault(team_code(g["away_team"]), []).append(fnum(g["home_score"]))
+    teams = sorted(games)
+    pressure = {t: (sacks[t] + takeaways[t]) / len(games[t]) for t in teams}
+    points = {t: sum(allowed[t]) / len(allowed[t]) for t in teams if allowed.get(t)}
+
+    def rank(values, team, higher_is_better):
+        v = values[team]
+        return 1 + sum(1 for o in values.values() if (o > v if higher_is_better else o < v))
+
+    cut = len(teams) * 2 / 3
+    for team in args.team:
+        team = team_code(team)
+        if team not in games:
+            print(f"{team}: no games in the stats")
+            continue
+        n = len(games[team])
+        p_rank = rank(pressure, team, True)
+        line = f"{team}: {n} games, sacks {sacks[team] / n:.1f}/g, takeaways {takeaways[team] / n:.1f}/g"
+        worst = p_rank > cut
+        if team in points:
+            a_rank = rank(points, team, False)
+            worst = worst and a_rank > cut
+            line += (f", points allowed {points[team]:.1f}/g, rank {p_rank} of {len(pressure)} in sacks plus takeaways,"
+                     f" {a_rank} of {len(points)} in points allowed")
+        else:
+            line += f", rank {p_rank} of {len(pressure)} in sacks plus takeaways"
+        print(line + (", bottom third" if worst else ""))
+
+
 def lead_back(pid, players, recent):
     """The lead back this player backs up: he is his team's RB2 on Sleeper's
     depth chart, and the RB1 averaged half the snaps or more over his last
@@ -511,6 +561,12 @@ def main(argv=None):
     p.add_argument("--stats", required=True)
     p.add_argument("--team", action="append", required=True)
     p.set_defaults(func=cmd_offense)
+
+    p = sub.add_parser("defense", help="a defense's own sacks, takeaways and points allowed per game, with league ranks")
+    p.add_argument("--stats", required=True)
+    p.add_argument("--games", required=True)
+    p.add_argument("--team", action="append", required=True)
+    p.set_defaults(func=cmd_defense)
 
     p = sub.add_parser("bench-audit", help="each bench player's last 3 games and the droppable criterion he meets")
     for flag in ("--league", "--rosters", "--players", "--stats", "--snaps", "--owner"):
