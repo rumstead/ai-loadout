@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.2...fantasy-waiver-sweep-v0.4.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **fantasy:** rate the DEF itself and usage from this week's lineup ([#35](https://github.com/rumstead/ai-loadout/issues/35)) ([f220226](https://github.com/rumstead/ai-loadout/commit/f220226fa91743163de1dc545bc7015b1995b7c0))
+
 ## [0.4.2](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.1...fantasy-waiver-sweep-v0.4.2) (2026-11-25)
 
 
