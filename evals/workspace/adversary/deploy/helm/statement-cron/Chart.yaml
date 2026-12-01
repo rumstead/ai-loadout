@@ -1,0 +1,4 @@
+apiVersion: v2
+name: statement-cron
+version: 0.3.0
+appVersion: "0.9.0"

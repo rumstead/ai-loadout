@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: ledger-worker
+  template:
+    metadata:
+      labels:
+        app: ledger-worker
+    spec:
+      containers:
+        - name: worker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          args: ["worker"]
+          env:
+            - name: QUEUE
+              value: {{ .Values.worker.queue | quote }}
+            - name: PGUSER
+              value: {{ .Values.database.user | quote }}
+          resources:
+            {{- toYaml .Values.worker.resources | nindent 12 }}

@@ -31,6 +31,15 @@
         }
       ]
     },
+    "skills/adversary-review": {
+      "component": "adversary-review",
+      "extra-files": [
+        {
+          "type": "generic",
+          "path": "SKILL.md"
+        }
+      ]
+    },
     "skills/correctness-review": {
       "component": "correctness-review",
       "extra-files": [

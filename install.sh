@@ -16,6 +16,9 @@ set -euo pipefail
 # Code we GENERATE adapted copies rather than symlinking. The prompt bodies —
 # including the "follow the <skill> skill" instructions — are left untouched;
 # Claude Code discovers those skills by description at run time.
+# OpenCode has its own dialect too (a `permissions` list in place of `tools`),
+# so its agents are generated the same way. It reads skills from
+# ~/.claude/skills and ~/.agents/skills, which the skill links below fill.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -39,6 +42,9 @@ WINDSURF_DIR="$HOME/.codeium/windsurf/global_workflows"
 # Claude Code — native subagents and skills.
 CLAUDE_AGENTS="$HOME/.claude/agents"
 CLAUDE_SKILLS="$HOME/.claude/skills"
+
+# OpenCode: generated agents. Skills reach it through the two links below.
+OPENCODE_AGENTS="$HOME/.config/opencode/agents"
 
 # Any other Agent Skills harness (pi, among others) reads ~/.agents/skills.
 AGENTS_SKILLS="$HOME/.agents/skills"
@@ -136,6 +142,59 @@ to_claude_agent() {
   '
 }
 
+# ---- Frontmatter adapter: Copilot agent -> OpenCode agent ----------------------
+#
+# Reads a *.agent.md file on stdin and writes an OpenCode agent to stdout. The
+# agent's id is its filename, so no `name:` is written.
+#   - keeps `description:`
+#   - `user-invocable: false` becomes `mode: subagent`, anything else `mode: all`
+#   - replaces `tools:` with a `permissions` list that denies edit unless the
+#     agent lists `edit`, shell unless it lists `execute`, and launching other
+#     agents unless it lists `agent`
+#   - drops the other Copilot-only keys (agents, argument-hint)
+#   - leaves the Markdown body verbatim
+to_opencode_agent() {
+  awk '
+    function deny(action) {
+      print "  - action: " action
+      print "    resource: \"*\""
+      print "    effect: deny"
+    }
+    BEGIN { in_fm = 0; mode = "all" }
+    NR == 1 && $0 == "---" { in_fm = 1; print; next }
+    in_fm && $0 == "---" {
+      print "mode: " mode
+      if (tools_raw !~ /[][, ]edit[][, ]/ || tools_raw !~ /[][, ]execute[][, ]/ || tools_raw !~ /[][, ]agent[][, ]/) {
+        print "permissions:"
+        if (tools_raw !~ /[][, ]edit[][, ]/)    deny("edit")
+        if (tools_raw !~ /[][, ]execute[][, ]/) deny("shell")
+        if (tools_raw !~ /[][, ]agent[][, ]/)   deny("subagent")
+      }
+      in_fm = 0
+      print
+      next
+    }
+    in_fm {
+      if (collecting_tools) {
+        tools_raw = tools_raw " " $0
+        if ($0 ~ /]/) collecting_tools = 0
+        next
+      }
+      if ($0 ~ /^tools:/) {
+        tools_raw = $0
+        sub(/^tools:/, "", tools_raw)
+        if ($0 !~ /]/ && $0 ~ /\[/) collecting_tools = 1
+        next
+      }
+      if ($0 ~ /^user-invocable:[ \t]*false/) { mode = "subagent"; next }
+      if ($0 ~ /^(name|agents|user-invocable|argument-hint):/) next
+      print
+      next
+    }
+    { print }
+  '
+}
+
 # ---- Frontmatter adapter: skill -> Copilot custom instructions ----------------
 #
 # A skill whose frontmatter carries `metadata.applyTo` is personal *context*
@@ -191,11 +250,22 @@ if [[ "${1:-}" == --claude-agents ]]; then
   exit 0
 fi
 
+# `install.sh --opencode-agents <dir>` does the same for the OpenCode agents.
+if [[ "${1:-}" == --opencode-agents ]]; then
+  mkdir -p "$2"
+  for f in "$REPO_DIR"/agents/*.agent.md; do
+    name="$(basename "$f" .agent.md)"
+    to_opencode_agent < "$f" > "$2/$name.md"
+  done
+  exit 0
+fi
+
 mkdir -p \
   "$VSCODE_PROMPTS" "$CLI_AGENTS" "$DEFAULT_AGENTS" "$COPILOT_SKILLS" \
   "$VSCODE_SERVER_PROMPTS" \
   "$WINDSURF_DIR" \
-  "$CLAUDE_AGENTS" "$CLAUDE_SKILLS" "$AGENTS_SKILLS"
+  "$CLAUDE_AGENTS" "$CLAUDE_SKILLS" "$AGENTS_SKILLS" \
+  "$OPENCODE_AGENTS"
 
 # ---- Agents -------------------------------------------------------------------
 for f in "$REPO_DIR"/agents/*.agent.md; do
@@ -213,6 +283,9 @@ for f in "$REPO_DIR"/agents/*.agent.md; do
 
   # Claude Code: generate an adapted subagent at ~/.claude/agents/<name>.md
   to_claude_agent "$name" < "$f" > "$CLAUDE_AGENTS/$name.md"
+
+  # OpenCode: generate an adapted agent at ~/.config/opencode/agents/<name>.md
+  to_opencode_agent < "$f" > "$OPENCODE_AGENTS/$name.md"
 done
 
 # ---- Skills -------------------------------------------------------------------
@@ -257,5 +330,6 @@ echo "  Copilot   : $VSCODE_PROMPTS, $CLI_AGENTS, $DEFAULT_AGENTS (+ skills in $
 echo "  Instrucns : $VSCODE_PROMPTS, $VSCODE_SERVER_PROMPTS (generated from metadata.applyTo skills)"
 echo "  Windsurf  : $WINDSURF_DIR"
 echo "  ClaudeCode: $CLAUDE_AGENTS (generated) + skills in $CLAUDE_SKILLS"
+echo "  OpenCode  : $OPENCODE_AGENTS (generated), skills read from $CLAUDE_SKILLS and $AGENTS_SKILLS"
 echo "  Agents    : skills in $AGENTS_SKILLS"
 echo "  Mods      : ${MODS[*]:-none} (user scope, marketplace $MARKETPLACE)"

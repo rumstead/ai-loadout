@@ -27,6 +27,7 @@ ai-loadout/
 | `pr-performance` | Finds performance bottlenecks, scalability and concurrency risks |
 | `pr-security` | Finds vulnerabilities a change introduces or exposes, traced from untrusted input to where it lands |
 | `pr-review` | Comprehensive PR review that picks which of the above to run from what the PR changes |
+| `adversary` | Reviewer that attacks a target's claims from a brief the `adversary-review` skill writes, and never edits |
 
 ### Skills
 
@@ -36,6 +37,7 @@ ai-loadout/
 | `correctness-review` | Find logic bugs, edge cases, error-path mistakes, broken caller contracts, and test gaps |
 | `appsec-review` | Find vulnerabilities in a change: authorization, injection, path traversal, secrets, supply chain, CI |
 | `issue-alignment` | Verify PR changes align with a GitHub issue's requirements |
+| `adversary-review` | Attack the claims of an ADR, design doc, plan, infra setup, doc, or PR with a reviewer on another model, then verify what it finds |
 | `performance-review` | Find performance bottlenecks, scalability and concurrency risks |
 | `fantasy-waiver-sweep` | Weekly Sleeper waiver sweep: lineup holes, bench audit, league-winner pickups, bids, streamers |
 | `fantasy-start-sit` | Start/sit calls from a lineup screenshot or a Sleeper league, ending with a table of moves |
@@ -49,6 +51,15 @@ leagues, where your golf sessions live) reads an optional
 defaults. It lives outside the skill folder, so installing or upgrading a skill
 leaves it alone. `context.example.md` in the skill folder lists the fields.
 Without it, the skill takes what it needs from the conversation or asks.
+
+`adversary-review` reads its reviewers from there: which CLI (`copilot` or
+`opencode`) and model runs the review, tried in order, and which repos stay
+local. A reviewer on another model works in a scratch copy of the repo, where
+it can edit and run the tests but not `git push` or `git commit`. Without the
+file the reviewer is a fresh subagent on the session's own model that can only
+read, search, and use the web. The skill starts as `/adversary-review <target>` in Claude Code and
+Copilot CLI and as `@adversary-review <target>` in OpenCode. A target is a
+path, a PR, a branch, a URL, or nothing for the plan under discussion.
 
 `golf-swing-analysis` also reads a `golfer.md` at the root of your golf-etl
 sessions repo (handicap, usual miss, what you are working on, and a log of past
@@ -99,16 +110,18 @@ The canonical source of truth is the files in this repo:
 The **prompt bodies and skills are plain Markdown** and transfer across harnesses
 unchanged. Only the agent *frontmatter* is harness-specific:
 
-| | GitHub Copilot | Claude Code | Windsurf |
-|---|---|---|---|
-| Agent file | `*.agent.md` | `*.md` | `*.md` (workflow) |
-| `tools` field | `[read, search, web, execute, agent]` | `Read, Grep, Glob, WebFetch, WebSearch, Bash` | — |
-| Delegation | `agents:` + skill IDs | main-thread subagents + model-invoked skills | — |
+| | GitHub Copilot | Claude Code | OpenCode | Windsurf |
+|---|---|---|---|---|
+| Agent file | `*.agent.md` | `*.md` | `*.md` | `*.md` (workflow) |
+| `tools` field | `[read, search, web, execute, agent]` | `Read, Grep, Glob, WebFetch, WebSearch, Bash` | a `permissions` list of deny rules | — |
+| Delegation | `agents:` + skill IDs | main-thread subagents + model-invoked skills | subagents + model-invoked skills | — |
 
 `install.sh` handles this: Copilot and Windsurf consume the canonical files via
 symlink, while for Claude Code it **generates** adapted subagents (rewriting the
 `tools` list to Claude Code's PascalCase tool names, dropping Copilot-only keys,
-and using `<name>.md` filenames). The comprehensive review workflow includes a
+and using `<name>.md` filenames). For OpenCode it generates agents whose
+`permissions` deny edit unless the agent lists `edit`, shell unless it lists
+`execute`, and launching other agents unless it lists `agent`. The comprehensive review workflow includes a
 direct skill-based fallback for harnesses without nested delegation, and a
 GitHub CLI fallback for harnesses without GitHub-native tools.
 
@@ -125,6 +138,7 @@ This installs into each harness's live locations:
 | **GitHub Copilot** | `~/Library/Application Support/Code/User/prompts/` on macOS or `~/.config/Code/User/prompts/` elsewhere (VS Code), `~/.config/copilot/agents/` and `~/.copilot/agents/` (CLI) — symlinked | `~/.copilot/skills/` — symlinked |
 | **Windsurf** | `~/.codeium/windsurf/global_workflows/` — symlinked | (delivered as workflows) |
 | **Claude Code** | `~/.claude/agents/` — generated | `~/.claude/skills/` — symlinked |
+| **OpenCode** | `~/.config/opencode/agents/` (generated) | read from `~/.claude/skills/` and `~/.agents/skills/` |
 | **Other Agent Skills harnesses** | none | `~/.agents/skills/` (symlinked) |
 
 For Claude Code it also adds this repo as the `rumstead-ai-loadout` plugin
