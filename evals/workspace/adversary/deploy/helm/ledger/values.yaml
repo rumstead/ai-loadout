@@ -1,0 +1,26 @@
+image:
+  repository: registry.example.com/ledger
+  tag: "0.9.0"
+
+api:
+  replicas: 3
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+worker:
+  replicas: 2
+  queue: ledger-jobs
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+database:
+  host: ledger-pg
+  name: ledger
+  user: ledger_owner

@@ -28,7 +28,14 @@ while IFS= read -r path; do
     evals/workspace/golf/*)
       skills[golf-swing-analysis]=1
       ;;
-    agents/* | install.sh | evals/workspace/prs/*)
+    evals/workspace/adversary/* | agents/adversary.agent.md)
+      skills[adversary-review]=1
+      ;;
+    install.sh)
+      skills[pr-review]=1
+      skills[adversary-review]=1
+      ;;
+    agents/* | evals/workspace/prs/*)
       skills[pr-review]=1
       ;;
     evals/workspace/review/*)

@@ -10,4 +10,5 @@ evals/workspace/*
 !evals/workspace/prs/
 !evals/workspace/golf/
 !evals/workspace/fantasy/
+!evals/workspace/adversary/
 __pycache__/

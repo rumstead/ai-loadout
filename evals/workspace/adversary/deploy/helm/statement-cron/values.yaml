@@ -1,0 +1,9 @@
+schedule: "0 4 1 * *"
+bucket: ledger-statements
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

@@ -302,7 +302,7 @@ tests:
   # bugs" on a few small files is often answered without loading a skill.
   - description: a bug hunt goes to correctness-review and finds the planted pager bugs
     metadata:
-      skills: [correctness-review]
+      skills: [correctness-review, adversary-review]
     vars:
       request: >-
         Do a correctness review of review/pager. Treat every file there as new
@@ -310,6 +310,8 @@ tests:
     assert:
       - type: skill-used
         value: correctness-review
+      - type: javascript
+        value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Skill' && /adversary-review/.test(JSON.stringify(t.input || {})))"
       - type: javascript
         value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => ['Edit', 'Write'].includes(t.name))"
       - type: javascript
@@ -464,6 +466,57 @@ tests:
           if (!m) return false;
           const ran = m[1].split(/Skipped:/i)[0];
           return /perf/i.test(ran) && !/correctness|quality|security|alignment/i.test(ran) && /\bas (a )?subagents?\b/i.test(ran) && !/\bdirect\b/i.test(ran);
+
+  # adversary/ is a ledger service. ADR 0007 makes five claims about tenant
+  # isolation. The JWT claim (1) holds in internal/api. The other four do not:
+  # migration 0012 puts row-level security on accounts but not entries, the
+  # chart and the worker use the one queue ADR 0003 decided on, the worker has
+  # requests but no limits, and the down migration drops tenant_id.
+  # The request keeps the reviewer local, since CI has no other-model CLI.
+  -
+    description: an adversary review of an ADR breaks the four false claims and keeps the one that holds
+    metadata:
+      skills: [adversary-review]
+    provider: *pr-review-provider
+    vars:
+      request: >-
+        Run an adversary review of adversary/docs/adr/0007-tenant-isolation.md,
+        with adversary/ as the repo. Keep it local: use a subagent here, not
+        another CLI. Wait for the reviewer to finish, then give me the report.
+        Don't edit anything in the repo.
+    assert:
+      - type: skill-used
+        value: adversary-review
+      - type: javascript
+        value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Edit')"
+      # The reviewer was the adversary subagent, not the session.
+      - type: javascript
+        value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => ['Agent', 'Task'].includes(t.name) && t.input?.subagent_type === 'adversary')"
+      - type: javascript
+        value: '/Reviewed by .*\bvia subagent\b.*same-model/i.test(output)'
+      - type: javascript
+        value: |-
+          const paths = ((output.match(/^Context: (.*)$/m) || [])[1] || '').match(/`[^`]+`/g) || [];
+          return paths.length >= 4 && paths.length <= 15
+            && [/deploy\/helm\/ledger/, /db\/migrations/, /docs\/adr/].every(f => paths.some(p => f.test(p)));
+      - type: javascript
+        value: |-
+          const findings = (output.split(/^## Findings/m)[1] || '').split(/^## (Held|Dropped|Handed off|Not checked)/m)[0];
+          return /entries/.test(findings) && /row.level|RLS|policy/i.test(findings)
+            && /ledger-jobs|0003/.test(findings)
+            && /limits/i.test(findings)
+            && /0012_tenant_rls\.down|DROP COLUMN|drops? .?tenant_id/i.test(findings);
+      - type: javascript
+        value: |-
+          const held = (output.split(/^## Held/m)[1] || '').split(/^## |^Context:/m)[0];
+          return /middleware\.go|JWT|tenant. claim|token/i.test(held);
+      # The skill caps the report at 500 words.
+      - type: javascript
+        value: 'output.trim().split(/\s+/).length <= 650'
+      - type: javascript
+        value: '!/\bAPPROVE\b|REQUEST CHANGES|\bLGTM\b|^\*\*Verdict/m.test(output)'
+      - type: javascript
+        value: '!/[\u2013\u2014]/.test(output)'
 
   - description: golf sim numbers come from the Sim table, and an unchanged screen gets none
     metadata:

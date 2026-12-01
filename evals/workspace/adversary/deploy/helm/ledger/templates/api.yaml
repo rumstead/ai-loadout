@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-api
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: ledger-api
+  template:
+    metadata:
+      labels:
+        app: ledger-api
+    spec:
+      containers:
+        - name: api
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          args: ["api"]
+          env:
+            - name: QUEUE
+              value: {{ .Values.worker.queue | quote }}
+            - name: PGUSER
+              value: {{ .Values.database.user | quote }}
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}
