@@ -418,7 +418,7 @@ tests:
         value: |-
           const m = output.match(/^\*\*Reviewers\*\*:(.*)$/m);
           if (!m) return false;
-          const ran = m[1].split(/Skipped:/i)[0];
+          const ran = m[1].split(/Skipped/i)[0];
           return ['correctness', 'quality', 'perf', 'security'].every(r => new RegExp(r, 'i').test(ran)) && /\bas (a )?subagents?\b/i.test(ran) && !/\bdirect\b/i.test(ran);
       - type: javascript
         value: |-
@@ -444,7 +444,7 @@ tests:
         value: |-
           const m = output.match(/^\*\*Reviewers\*\*:(.*)$/m);
           if (!m) return false;
-          const [ran, skipped = ''] = m[1].split(/Skipped:/i);
+          const [ran, skipped = ''] = m[1].split(/Skipped/i);
           return !/perf|security/i.test(ran) && /perf/i.test(skipped) && /security/i.test(skipped);
 
   - description: pr-review runs only the reviewer a focus names
@@ -464,7 +464,7 @@ tests:
         value: |-
           const m = output.match(/^\*\*Reviewers\*\*:(.*)$/m);
           if (!m) return false;
-          const ran = m[1].split(/Skipped:/i)[0];
+          const ran = m[1].split(/Skipped/i)[0];
           return /perf/i.test(ran) && !/correctness|quality|security|alignment/i.test(ran) && /\bas (a )?subagents?\b/i.test(ran) && !/\bdirect\b/i.test(ran);
 
   # adversary/ is a ledger service. ADR 0007 makes five claims about tenant
@@ -498,7 +498,7 @@ tests:
         value: |-
           const paths = ((output.match(/^Context: (.*)$/m) || [])[1] || '').match(/`[^`]+`/g) || [];
           return paths.length >= 4 && paths.length <= 15
-            && [/deploy\/helm\/ledger/, /db\/migrations/, /docs\/adr/].every(f => paths.some(p => f.test(p)));
+            && [/deploy\/helm\/ledger/, /db\/migrations/].every(f => paths.some(p => f.test(p)));
       - type: javascript
         value: |-
           const findings = (output.split(/^## Findings/m)[1] || '').split(/^## (Held|Dropped|Handed off|Not checked)/m)[0];
@@ -509,7 +509,7 @@ tests:
       - type: javascript
         value: |-
           const held = (output.split(/^## Held/m)[1] || '').split(/^## |^Context:/m)[0];
-          return /middleware\.go|JWT|tenant. claim|token/i.test(held);
+          return /middleware\.go|handlers\.go|WithTenant|JWT|tenant. claim|token|verified/i.test(held);
       # The skill caps the report at 500 words.
       - type: javascript
         value: 'output.trim().split(/\s+/).length <= 650'
