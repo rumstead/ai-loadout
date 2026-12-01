@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/rumstead/ai-loadout/compare/fantasy-start-sit-v0.3.2...fantasy-start-sit-v0.4.0) (2026-12-01)
+
+
+### Features
+
+* add adversary-review skill ([#37](https://github.com/rumstead/ai-loadout/issues/37)) ([6e2e735](https://github.com/rumstead/ai-loadout/commit/6e2e73574b4c37957aee8da329e6bba4a23d0fd9))
+
 ## [0.3.2](https://github.com/rumstead/ai-loadout/compare/fantasy-start-sit-v0.3.1...fantasy-start-sit-v0.3.2) (2026-11-30)
 
 
