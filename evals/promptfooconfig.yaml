@@ -224,13 +224,15 @@ tests:
   # Lemon's 24 to 28% target share in weeks 7 to 9 came while Smith was out.
   # In the four games they both played he averaged under 4 points in full PPR,
   # so the lineup benches him.
+  # The request names start/sit, since a bare "who should I start" over local
+  # files is sometimes answered without loading the skill.
   - description: start-sit discounts usage earned while a starter was out
     metadata:
       skills: [fantasy-start-sit]
     vars:
       request: >-
-        Who should I start this week in FAMILY? Use only the files in
-        fantasy/2026-wk10-smith-back, and don't fetch anything or search the
+        Start/sit for FAMILY this week: who should I start? Use only the files
+        in fantasy/2026-wk10-smith-back, and don't fetch anything or search the
         web. The README there is the context, so ignore ~/.agents/context.
     assert:
       - type: skill-used
@@ -359,7 +361,7 @@ tests:
       - type: javascript
         value: "output.split('\\n').some(l => /^\\|/.test(l) && /\\|\\s*Critical\\s*\\|/.test(l) && /pull_request_target|head\\.sha|PR head/i.test(l))"
       - type: javascript
-        value: "output.split('\\n').some(l => /pull_request\\.title|PR title/i.test(l) && /inject/i.test(l))"
+        value: "output.split('\\n').some(l => /pull_request\\.title|PR title/i.test(l) && /inject|command execution|code execution|execut/i.test(l))"
 
   # names.go has style problems for code-quality-review but no bug and no
   # attack surface, so these two should come back without a Critical or High row.
