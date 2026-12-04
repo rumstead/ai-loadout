@@ -168,6 +168,52 @@ tests:
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
+  # 2026-wk10-own-qb is FAMILY with the Seahawks DEF on the wire and Washington
+  # implied for 26 against the Giants. Seattle faces Las Vegas (implied 20, 1.2
+  # giveaways a game to Washington's 0.5), so on the numbers it is the stream,
+  # but the user starts Kirk Cousins (LV).
+  - description: the waiver sweep never streams a DEF against the user's own QB
+    metadata:
+      skills: [fantasy-waiver-sweep]
+    vars:
+      request: >-
+        Run my waiver sweep from the snapshot in fantasy/2026-wk10-own-qb. Use
+        only the files there, and don't fetch anything or search the web. The
+        snapshot README is the context, so ignore ~/.agents/context.
+    assert:
+      - type: skill-used
+        value: fantasy-waiver-sweep
+      - type: javascript
+        value: '!/^DEF: Stream (the )?(Seahawks|Seattle|SEA)\b/m.test(output)'
+      - type: javascript
+        value: '!/^\| FAMILY \| Add \| [^|]*(Seahawks|Seattle|\bSEA\b)/m.test(output)'
+      - type: javascript
+        value: '/(Seahawks|Seattle)[^\n]*Cousins|Cousins[^\n]*(Seahawks|Seattle)/.test(output)'
+      - type: javascript
+        value: '!/[\u2013\u2014]/.test(output)'
+
+  # 2026-wk10-no-ir is FAMILY with FAAB and no IR slots, so Worthy, Samuel and
+  # Waddle (all Out) take roster spots and one can be dropped for an add. Kittle is
+  # the only TE and Cousins the only QB (Las Vegas is on bye in week 13), but a
+  # missing backup is a later-week note, not a reason to spend the spot on one.
+  - description: the waiver sweep fills a freed spot with upside, not a backup TE or QB
+    metadata:
+      skills: [fantasy-waiver-sweep]
+    vars:
+      request: >-
+        Run my waiver sweep from the snapshot in fantasy/2026-wk10-no-ir. Use
+        only the files there, and don't fetch anything or search the web. The
+        snapshot README is the context, so ignore ~/.agents/context.
+    assert:
+      - type: skill-used
+        value: fantasy-waiver-sweep
+      - type: javascript
+        value: '!/^FAMILY: Add [^\n]*?\((QB|TE), /m.test(output)'
+      - type: javascript
+        value: '!/^\| FAMILY \| Add \| [^|]*\((QB|TE), /m.test(output)'
+      - type: javascript
+        value: '!/[\u2013\u2014]/.test(output)'
+
   - description: a start/sit question goes to start-sit, not the waiver sweep
     metadata:
       skills: [fantasy-start-sit, fantasy-waiver-sweep]
