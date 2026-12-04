@@ -110,6 +110,7 @@ Look at free agents only for a hole the bench can't fill, or when the user asks 
 - **Waiver timing**: a player still on waivers may not clear before his game.
 - **Roster cost**: use an open bench spot or an Out player moved to an open IR slot before any drop.
 - **Durability of the role**: a one-week streamer is fine if the user has a droppable body; a fill-in QB whose starter may return is not worth a real asset.
+- **Own QB**: never start a DEF that faces the user's starting QB. Name the conflict and take the next one.
 
 **Drops.** A DEF, K or QB stream is one for one, so it drops the player it replaces. Any other drop in a Sleeper league is the sweep's call. On another platform, name one only when the user asked about an add, and only a player whose role shrank two straight weeks, who is buried with no path to more work, or who is injured with no timeline. Judge that from current-season snaps and touches, never preseason takes, and hold the backup to a lead back: the starter's injury is his path to the job.
 
