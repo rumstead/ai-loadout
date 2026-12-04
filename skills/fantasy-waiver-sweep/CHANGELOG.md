@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.4](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.3...fantasy-waiver-sweep-v0.4.4) (2026-12-04)
+
+
+### Bug Fixes
+
+* **fantasy:** skip a DEF facing the user's QB and fill a missing backup only the week it's needed ([#40](https://github.com/rumstead/ai-loadout/issues/40)) ([d6c5a3b](https://github.com/rumstead/ai-loadout/commit/d6c5a3bc109e912464cc02168e2f75c37dd02677))
+
 ## [0.4.3](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.2...fantasy-waiver-sweep-v0.4.3) (2026-11-30)
 
 
