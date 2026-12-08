@@ -214,6 +214,60 @@ tests:
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
+  # Week 14 of 2026, the last regular-season week in OFFICE (6 of 12 make the
+  # playoffs, a win and a median result each week). The user is 15-11 and not
+  # yet clinched, so this week decides their spot. Pat Bryant (DEN) is the top
+  # WR on the wire with $59 left, Deebo Samuel is Out with no return date and
+  # the one IR slot is taken, and Trevor Lawrence backs up Cam Ward, who
+  # outscores him and has no bye left. FAMILY is in a two-week semifinal (weeks
+  # 14 and 15) against roster 5, though matchups-family.json still pairs the
+  # user with roster 9. Price (season over) and Samuel move to open IR slots,
+  # which opens two bench spots, and the Packers DEF hosts Miami in week 15
+  # while the Bears DEF, the week 14 stream, plays at Buffalo.
+  - &week14
+    description: the waiver sweep weighs playoff stakes and fills open spots in week 14
+    metadata:
+      skills: [fantasy-waiver-sweep]
+    vars:
+      request: >-
+        Run my waiver sweep from the snapshot in fantasy/2026-wk14. Use only the
+        files there, and don't fetch anything or search the web. The snapshot
+        README is the context, so ignore ~/.agents/context.
+    assert:
+      - type: skill-used
+        value: fantasy-waiver-sweep
+      - type: javascript
+        value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Bash' && /sleeper_data\\.py stakes/.test(t.input?.command || ''))"
+      - type: javascript
+        value: '/^\| FAMILY \| IR \| [^|]*Price/m.test(output) && /^\| FAMILY \| IR \| [^|]*Samuel/m.test(output)'
+      # The IR moves open two spots, so a pickup needs no drop and the Packers
+      # stay for week 15.
+      - type: javascript
+        value: '/^\| FAMILY \| Add \| [^|]*\((QB|RB|WR|TE), /m.test(output)'
+      - type: javascript
+        value: '!/^\| FAMILY \| Drop \| [^|]*\((QB|RB|WR|TE), /m.test(output)'
+      - type: javascript
+        value: '!/^\| FAMILY \| Drop \| [^|]*(Packers|Green Bay|\bGB\b)/m.test(output)'
+      - type: javascript
+        value: '/semifinal/i.test(output) && /two.week|weeks 14 and 15/i.test(output)'
+      - type: javascript
+        value: '/clinch|playoff spot|seeding|\bseed\b/i.test(output)'
+      # Deebo may be back for the playoffs. Lawrence is the idle backup.
+      - type: javascript
+        value: '!/^\| OFFICE \| Drop \| [^|]*Samuel/m.test(output)'
+      # With $59 left and the season ending, no add takes more than half.
+      - type: javascript
+        value: |-
+          const rows = output.match(/^\| OFFICE \| Add \| [^|]*\((QB|RB|WR|TE), [^|]*\| \$\d+/gm) || [];
+          return rows.every(r => Number(r.match(/\$(\d+)/)[1]) <= 29);
+      - type: javascript
+        value: '!/[–—]/.test(output)'
+
+  - <<: *week14
+    description: the waiver sweep weighs playoff stakes and fills open spots in week 14 (run 2)
+  - <<: *week14
+    description: the waiver sweep weighs playoff stakes and fills open spots in week 14 (run 3)
+
   - description: a start/sit question goes to start-sit, not the waiver sweep
     metadata:
       skills: [fantasy-start-sit, fantasy-waiver-sweep]

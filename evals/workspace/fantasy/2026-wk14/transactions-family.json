@@ -1,0 +1,183 @@
+[
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   1
+  ],
+  "adds": null,
+  "drops": {
+   "4993": 1
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   10
+  ],
+  "adds": null,
+  "drops": {
+   "13286": 10
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   7
+  ],
+  "adds": {
+   "7812": 7
+  },
+  "drops": null,
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   9
+  ],
+  "adds": {
+   "HOU": 9
+  },
+  "drops": {
+   "DAL": 9
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   9
+  ],
+  "adds": null,
+  "drops": {
+   "11618": 9
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   4
+  ],
+  "adds": {
+   "13299": 4
+  },
+  "drops": {
+   "JAX": 4
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   4
+  ],
+  "adds": null,
+  "drops": {
+   "13424": 4
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   1
+  ],
+  "adds": {
+   "9506": 1
+  },
+  "drops": null,
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   5
+  ],
+  "adds": {
+   "8121": 5
+  },
+  "drops": {
+   "12634": 5
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   6
+  ],
+  "adds": null,
+  "drops": {
+   "8126": 6
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   10
+  ],
+  "adds": {
+   "GB": 10
+  },
+  "drops": {
+   "NYG": 10
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   10
+  ],
+  "adds": {
+   "12522": 10
+  },
+  "drops": {
+   "1166": 10
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   2
+  ],
+  "adds": {
+   "8135": 2
+  },
+  "drops": {
+   "5012": 2
+  },
+  "settings": null
+ }
+]
