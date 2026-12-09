@@ -43,7 +43,7 @@ tests:
       - type: javascript
         value: '/^Subject: Waiver sweep Wk \d+/m.test(output)'
       - type: javascript
-        value: '/^[A-Z]+: (Add |No move)/m.test(output)'
+        value: '/^[A-Z]+: (Add |No (move|add)\.)/m.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
       - type: javascript
