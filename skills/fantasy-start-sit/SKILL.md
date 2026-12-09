@@ -26,7 +26,7 @@ If `~/.agents/context/fantasy-start-sit.md` exists, read it first. It can list t
 
 ## Data
 
-`scripts/sleeper_data.py` (Python standard library, `--help` for usage) does the fetching and summaries in Steps 1 to 4: `fetch` saves the Sleeper and nflverse files, `lineup` lists both teams in a Sleeper matchup with each player's opponent, kickoff, injury status and byes, `lines` gives the week's kickoffs, implied totals and weather, `usage` gives weekly snaps, touches and points for named players, and `free-agents` ranks available players. Every roster, availability and points figure comes from its output. Never write your own Python to match players across `players.json`, the rosters and nflverse: the script ties nflverse rows to Sleeper players by `gsis_id`, then full name with suffix plus team, and never by name alone against an inactive player, so neither a retired namesake nor a rostered `Kyle Pitts Sr.` read as `Kyle Pitts` can pass for an available player.
+`scripts/sleeper_data.py` (Python standard library, `--help` for usage) does the fetching and summaries in Steps 1 to 4: `fetch` saves the Sleeper and nflverse files, `stakes` says what this week decides and how many weeks are left, `lineup` lists both teams in a Sleeper matchup with each player's opponent, kickoff, injury status and byes, `lines` gives the week's kickoffs, implied totals and weather, `usage` gives weekly snaps, touches and points for named players, and `free-agents` ranks available players. Every roster, availability and points figure comes from its output. Never write your own Python to match players across `players.json`, the rosters and nflverse: the script ties nflverse rows to Sleeper players by `gsis_id`, then full name with suffix plus team, and never by name alone against an inactive player, so neither a retired namesake nor a rostered `Kyle Pitts Sr.` read as `Kyle Pitts` can pass for an available player.
 
 ## Step 0: Confirm scoring format
 
@@ -36,7 +36,7 @@ Ask only this. Don't stack on questions about league size, roster settings, or r
 
 ## Step 1: Parse the lineup
 
-Read the image carefully and build a mental table before touching any tools. Without an image, for a Sleeper league, run `fetch` and then `lineup` for each league. Both need IDs: take the Sleeper user ID and league IDs from the context, or look them up from a username with `https://api.sleeper.app/v1/user/<username>` (its `user_id` is `lineup --owner`) and `https://api.sleeper.app/v1/user/<user_id>/leagues/nfl/<season>`, and ask for the username if neither the context nor the conversation has it.
+Read the image carefully and build a mental table before touching any tools. Without an image, for a Sleeper league, run `fetch` and then `lineup` for each league, with `--bracket` in a playoff week, since Sleeper's matchups can keep the regular-season pairing. Both need IDs: take the Sleeper user ID and league IDs from the context, or look them up from a username with `https://api.sleeper.app/v1/user/<username>` (its `user_id` is `lineup --owner`) and `https://api.sleeper.app/v1/user/<user_id>/leagues/nfl/<season>`, and ask for the username if neither the context nor the conversation has it.
 
 - **Which side is the user's?** Usually left, and usually the one whose team name or handle the user has referenced or the context lists. If genuinely ambiguous, check which side's already-scored players sum to the score shown on that side.
 - **Every starter**: name, position, slot type (a WR in a W/R/T slot is a flex, not a WR slot), NFL team, opponent, kickoff time, and game status.
@@ -97,6 +97,8 @@ Then:
 - **Fewer players left than the opponent** → each remaining starter carries more weight. Lean ceiling even with a small lead.
 - **Genuinely close** → say so, and let role certainty decide.
 
+In a two-week playoff round, the weeks are scored as one total, so read the margin across both.
+
 State which mode you're in and why.
 
 A slot call with no clear edge is a toss-up: say so in its bullet before the evidence. When the user challenges a call, re-rank every option from the same evidence, then name the new fact that changes the answer or hold the pick.
@@ -112,7 +114,7 @@ Look at free agents only for a hole the bench can't fill, or when the user asks 
 - **Durability of the role**: a one-week streamer is fine if the user has a droppable body; a fill-in QB whose starter may return is not worth a real asset.
 - **Own QB**: never start a DEF that faces the user's starting QB. Name the conflict and take the next one.
 
-**Drops.** A DEF, K or QB stream is one for one, so it drops the player it replaces. Any other drop in a Sleeper league is the sweep's call. On another platform, name one only when the user asked about an add, and only a player whose role shrank two straight weeks, who is buried with no path to more work, or who is injured with no timeline. Judge that from current-season snaps and touches, never preseason takes, and hold the backup to a lead back: the starter's injury is his path to the job.
+**Drops.** A DEF, K or QB stream is one for one, so it drops the player it replaces, unless the waiver sweep put the stream in an open roster spot and kept him on the bench. Any other drop in a Sleeper league is the sweep's call. On another platform, name one only when the user asked about an add, and only a player whose role shrank two straight weeks, who is buried with no path to more work, or who is injured with no timeline. Judge that from current-season snaps and touches, never preseason takes, and hold the backup to a lead back: the starter's injury is his path to the job.
 
 ## Output format
 

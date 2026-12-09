@@ -1,0 +1,250 @@
+[
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   4
+  ],
+  "adds": null,
+  "drops": {
+   "5001": 4
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   10
+  ],
+  "adds": {
+   "4195": 10
+  },
+  "drops": {
+   "5189": 10
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   4
+  ],
+  "adds": {
+   "5001": 4
+  },
+  "drops": null,
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   7
+  ],
+  "adds": {
+   "11435": 7
+  },
+  "drops": {
+   "13286": 7
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   7
+  ],
+  "adds": {
+   "11834": 7
+  },
+  "drops": {
+   "12540": 7
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   9
+  ],
+  "adds": {
+   "13322": 9
+  },
+  "drops": {
+   "5012": 9
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   9
+  ],
+  "adds": null,
+  "drops": {
+   "11583": 9
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   2
+  ],
+  "adds": {
+   "1945": 2
+  },
+  "drops": {
+   "6083": 2
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   12
+  ],
+  "adds": {
+   "8135": 12
+  },
+  "drops": null,
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   12
+  ],
+  "adds": null,
+  "drops": {
+   "11610": 12
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   10
+  ],
+  "adds": {
+   "11557": 10
+  },
+  "drops": {
+   "6797": 10
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   7
+  ],
+  "adds": {
+   "9228": 7
+  },
+  "drops": {
+   "12491": 7
+  },
+  "settings": null
+ },
+ {
+  "type": "waiver",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   3
+  ],
+  "adds": {
+   "12469": 3
+  },
+  "drops": {
+   "7567": 3
+  },
+  "settings": {
+   "seq": 0,
+   "waiver_bid": 0
+  }
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   1
+  ],
+  "adds": {
+   "13833": 1
+  },
+  "drops": {
+   "12469": 1
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   1
+  ],
+  "adds": {
+   "9229": 1
+  },
+  "drops": {
+   "4017": 1
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   3
+  ],
+  "adds": {
+   "12522": 3
+  },
+  "drops": {
+   "13301": 3
+  },
+  "settings": null
+ },
+ {
+  "type": "free_agent",
+  "status": "complete",
+  "leg": 13,
+  "roster_ids": [
+   3
+  ],
+  "adds": {
+   "CHI": 3
+  },
+  "drops": {
+   "NYG": 3
+  },
+  "settings": null
+ }
+]
