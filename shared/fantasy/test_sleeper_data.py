@@ -243,9 +243,6 @@ class SnapshotTest(unittest.TestCase):
         self.assertRegex(out, r"(?m)^LAR: ")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class PlayoffTest(unittest.TestCase):
     def league(self, teams, start, kind):
@@ -313,6 +310,7 @@ class Week14SnapshotTest(unittest.TestCase):
         self.assertIn("semifinal, weeks 14 and 15 scored as one total, opponent roster 5", out)
         self.assertIn("you are #2 of 10, behind roster 5", out)
         self.assertIn("waiver claims 0", out)
+        self.assertIn("free agent adds 8", out)
 
     def lineup(self, *extra):
         return self.run_cmd(
@@ -334,3 +332,74 @@ class Week14SnapshotTest(unittest.TestCase):
         )
         self.assertRegex(out, r"Trevor Lawrence .*droppable: idle backup, Cam Ward plays every remaining week")
         self.assertRegex(out, r"Woody Marks .*droppable: none")
+
+
+class StakesTest(unittest.TestCase):
+    def run_stakes(self, rosters, week, bracket=None, **settings):
+        league = {"name": "L", "total_rosters": len(rosters),
+                  "settings": {"playoff_teams": 2, "playoff_week_start": 15, "playoff_round_type": 0, **settings}}
+        files = {"league": league, "rosters": rosters, "bracket": bracket or []}
+        paths = {}
+        import json
+        import tempfile
+        tmp = tempfile.mkdtemp()
+        for name, obj in files.items():
+            paths[name] = os.path.join(tmp, f"{name}.json")
+            with open(paths[name], "w") as f:
+                json.dump(obj, f)
+        argv = ["stakes", "--league", paths["league"], "--rosters", paths["rosters"], "--week", str(week), "--owner", "me"]
+        if bracket:
+            argv += ["--bracket", paths["bracket"]]
+        out = io.StringIO()
+        with redirect_stdout(out):
+            sd.main(argv)
+        return out.getvalue()
+
+    def roster(self, rid, wins, owner=None, ties=0):
+        return {"roster_id": rid, "owner_id": owner or f"t{rid}",
+                "settings": {"wins": wins, "losses": 13 - wins - ties, "ties": ties, "fpts": 1000, "waiver_position": rid}}
+
+    def test_clinched_and_out_of_reach(self):
+        clinched = [self.roster(1, 12, "me"), self.roster(2, 9), self.roster(3, 5), self.roster(4, 4)]
+        self.assertIn("Playoff spot (top 2): clinched", self.run_stakes(clinched, 14))
+        out = [self.roster(1, 4, "me"), self.roster(2, 12), self.roster(3, 11), self.roster(4, 3)]
+        self.assertIn("Playoff spot (top 2): out of reach", self.run_stakes(out, 14))
+
+    def test_a_tie_counts_half_a_win(self):
+        rosters = [self.roster(1, 7, "me", ties=1), self.roster(2, 7), self.roster(3, 1), self.roster(4, 1)]
+        self.assertIn("seed 1", self.run_stakes(rosters, 14))
+
+    def test_opponent_waits_on_the_empty_side(self):
+        rosters = [self.roster(1, 9, "me"), self.roster(2, 8), self.roster(3, 7), self.roster(4, 6)]
+        bracket = [{"r": 1, "m": 1, "t1": 3, "t2": 4}, {"r": 1, "m": 2, "t1": 2, "t2": 5},
+                   {"r": 2, "m": 3, "t1": None, "t2": 1, "t1_from": {"w": 1}, "t2_from": {"w": 2}}]
+        out = self.run_stakes(rosters, 16, bracket, playoff_teams=4)
+        self.assertIn("opponent is the winner of match 1", out)
+
+    def test_playoff_week_without_a_bracket(self):
+        rosters = [self.roster(1, 9, "me"), self.roster(2, 8)]
+        self.assertIn("pass --bracket", self.run_stakes(rosters, 15))
+
+
+class IdleBackupTest(unittest.TestCase):
+    games = [{"season": "2026", "week": "17", "game_type": "REG", "gameday": "2026-12-27", "gametime": "13:00",
+              "away_team": "PIT", "home_team": "TEN", "spread_line": "0", "total_line": "40"}]
+    recent = {"s": [(13, {"fantasy_points": "24"}, 1.0)], "b": [(13, {"fantasy_points": "13"}, 1.0)]}
+
+    def players(self, status=None):
+        starter = {"full_name": "Starter", "position": "QB", "team": "TEN"}
+        if status:
+            starter["injury_status"] = status
+        return {"s": starter, "b": {"full_name": "Backup", "position": "QB", "team": "JAX"}}
+
+    def test_a_questionable_starter_keeps_his_backup(self):
+        mine = {"starters": ["s"]}
+        self.assertEqual(sd.idle_backup("b", self.players(), mine, self.recent, 0, self.games, "2026", [17]), "s")
+        self.assertIsNone(sd.idle_backup("b", self.players("Questionable"), mine, self.recent, 0, self.games, "2026", [17]))
+
+    def test_no_weeks_left_flags_nobody(self):
+        self.assertIsNone(sd.idle_backup("b", self.players(), {"starters": ["s"]}, self.recent, 0, self.games, "2026", []))
+
+
+if __name__ == "__main__":
+    unittest.main()

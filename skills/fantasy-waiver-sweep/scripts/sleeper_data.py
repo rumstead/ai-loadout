@@ -237,7 +237,7 @@ def playoff_spans(league, bracket):
     s = league["settings"]
     teams = s.get("playoff_teams") or 2
     rounds = max((m["r"] for m in bracket or []), default=max(1, math.ceil(math.log2(teams))))
-    kind, week, spans = s.get("playoff_round_type", 0), s["playoff_week_start"], {}
+    kind, week, spans = s.get("playoff_round_type", 0), s.get("playoff_week_start") or 15, {}
     for r in range(1, rounds + 1):
         n = 2 if kind == 2 or (kind == 1 and r == rounds) else 1
         spans[r] = list(range(week, week + n))
@@ -271,7 +271,7 @@ def cmd_lineup(args):
     opp = next((m for m in matchups if m["matchup_id"] == me["matchup_id"] and m["roster_id"] != me["roster_id"]), None)
     slots = league["roster_positions"]
     print(f"{league.get('name')}: rec {league['scoring_settings'].get('rec')} | slots {' '.join(slots)} | BYE {', '.join(byes)}")
-    if args.week >= league["settings"].get("playoff_week_start", 99):
+    if args.week >= (league["settings"].get("playoff_week_start") or 15):
         # In playoff weeks Sleeper's matchups can keep the regular-season pairing.
         if args.bracket:
             bracket = read_json(args.bracket)
@@ -305,17 +305,23 @@ def cmd_stakes(args):
     s = league["settings"]
     mine = owned_roster(rosters, args.owner)
     spans = playoff_spans(league, bracket)
-    start, last = s["playoff_week_start"], spans[max(spans)][-1]
+    start, last = spans[1][0], spans[max(spans)][-1]
     teams = s.get("playoff_teams") or 0
     byes = 2 ** math.ceil(math.log2(teams)) - teams if teams > 1 else 0
     per_round = {0: "one week a round", 1: "one week a round, two-week final", 2: "two weeks a round"}
     print(f"{league.get('name')}: {league['total_rosters']} teams, {teams} make the playoffs"
           f"{f' ({byes} byes)' if byes else ''}, playoffs weeks {start} to {last},"
           f" {per_round.get(s.get('playoff_round_type', 0), 'unknown round length')}")
+    if (s.get("divisions") or 0) > 1:
+        print(f"{s['divisions']} divisions: division winners may take playoff spots, which this does not model")
 
     def pts(r):
         st = r["settings"]
         return st.get("fpts", 0) + st.get("fpts_decimal", 0) / 100
+
+    def wins_of(r):
+        st = r["settings"]
+        return st.get("wins", 0) + st.get("ties", 0) / 2
 
     def record(r):
         st = r["settings"]
@@ -328,16 +334,16 @@ def cmd_stakes(args):
         left = start - args.week
         per_week = 2 if s.get("league_average_match") else 1
         gain = per_week * left
-        table = sorted(rosters, key=lambda r: (r["settings"].get("wins", 0), pts(r)), reverse=True)
+        table = sorted(rosters, key=lambda r: (wins_of(r), pts(r)), reverse=True)
         seed = 1 + table.index(mine)
-        wins = mine["settings"].get("wins", 0)
+        wins = wins_of(mine)
         last_week = "the last regular-season week" if left == 1 else f"{left} regular-season weeks left"
         results = "a game and the league median" if per_week == 2 else "one game"
         print(f"Week {args.week}: {last_week}, each worth {results}")
         print(f"You: roster {mine['roster_id']}, {record(mine)}, {pts(mine):.2f} points, seed {seed}")
         others = [r for r in rosters if r is not mine]
-        catch = [r for r in table if r is not mine and r["settings"].get("wins", 0) + gain >= wins]
-        ahead = [r for r in others if r["settings"].get("wins", 0) > wins + gain]
+        catch = [r for r in table if r is not mine and wins_of(r) + gain >= wins]
+        ahead = [r for r in others if wins_of(r) > wins + gain]
 
         def race(label, spots):
             if len(catch) < spots:
@@ -346,14 +352,17 @@ def cmd_stakes(args):
                 return f"{label}: out of reach"
             return f"{label}: not clinched"
 
-        print(race(f"Playoff spot (top {teams})", teams))
+        if teams:
+            print(race(f"Playoff spot (top {teams})", teams))
         if byes:
             print(race(f"Bye (top {byes})", byes))
-        if catch:
-            print(f"Teams that can finish with {wins} wins or more (Sleeper breaks ties on points for):")
+        if teams and catch:
+            print(f"Teams that can finish with {wins:g} wins or more (Sleeper breaks ties on points for):")
             for r in catch:
-                print(f"  roster {r['roster_id']} {record(r)}, {pts(r):.2f} points,"
-                      f" up to {r['settings'].get('wins', 0) + gain} wins")
+                print(f"  roster {r['roster_id']} {record(r)}, {pts(r):.2f} points, up to {wins_of(r) + gain:g} wins")
+        print(f"Weeks left: up to {last - args.week + 1}, this week through week {last}")
+    elif not bracket:
+        print(f"Week {args.week}: a playoff week, pass --bracket for the user's round and opponent")
         print(f"Weeks left: up to {last - args.week + 1}, this week through week {last}")
     else:
         r = next(r for r, weeks in spans.items() if args.week in weeks)
@@ -366,7 +375,7 @@ def cmd_stakes(args):
                 rival = next(x for x in rosters if x["roster_id"] == opp)
                 vs = f"opponent roster {opp} ({record(rival)}, {pts(rival):.2f} points)"
             else:
-                feeder = match.get("t2_from") or match.get("t1_from") or {}
+                feeder = (match.get("t1_from") if match.get("t1") is None else match.get("t2_from")) or {}
                 vs = f"opponent is the {'winner' if 'w' in feeder else 'loser'} of match {next(iter(feeder.values()), '?')}"
             print(f"Week {args.week}: {name}, {when}, {vs}")
         elif any(playoff_match(bracket, mine["roster_id"], later)[0] for later in spans if later > r):
@@ -391,7 +400,7 @@ def cmd_stakes(args):
         tx = read_json(args.transactions)
         claims = [t for t in tx if t.get("type") == "waiver"]
         won = sum(1 for t in claims if t.get("status") == "complete")
-        adds = sum(1 for t in tx if t.get("type") == "free_agent" and t.get("status") == "complete")
+        adds = sum(1 for t in tx if t.get("type") == "free_agent" and t.get("status") == "complete" and t.get("adds"))
         print(f"Last week: waiver claims {len(claims)} ({won} won), free agent adds {adds}")
 
 
@@ -628,7 +637,7 @@ def idle_backup(pid, players, mine, recent, rec, games, season, weeks):
     has a game in every remaining week, and outscored him over their last
     games. Such a backup scores only if the starter gets hurt."""
     p = players[pid]
-    if p.get("position") not in ("QB", "TE"):
+    if p.get("position") not in ("QB", "TE") or not weeks:
         return None
 
     def avg(x):
@@ -636,7 +645,7 @@ def idle_backup(pid, players, mine, recent, rec, games, season, weeks):
 
     for sid in mine.get("starters") or []:
         st = players.get(sid) or {}
-        if st.get("position") != p["position"] or st.get("injury_status") in UNAVAILABLE:
+        if st.get("position") != p["position"] or st.get("injury_status"):
             continue
         if any(st.get("team") not in schedule(games, season, w)[0] for w in weeks):
             continue

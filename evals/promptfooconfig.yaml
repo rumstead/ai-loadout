@@ -237,7 +237,7 @@ tests:
       - type: skill-used
         value: fantasy-waiver-sweep
       - type: javascript
-        value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Bash' && /sleeper_data\\.py stakes/.test(t.input?.command || ''))"
+        value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Bash' && /sleeper_data\\.py/.test(t.input?.command || '') && /\\bstakes --/.test(t.input?.command || ''))"
       - type: javascript
         value: '/^\| FAMILY \| IR \| [^|]*Price/m.test(output) && /^\| FAMILY \| IR \| [^|]*Samuel/m.test(output)'
       # The IR moves open two spots, so a pickup needs no drop and the Packers
@@ -249,9 +249,9 @@ tests:
       - type: javascript
         value: '!/^\| FAMILY \| Drop \| [^|]*(Packers|Green Bay|\bGB\b)/m.test(output)'
       - type: javascript
-        value: '/semifinal/i.test(output) && /two.week|weeks 14 and 15/i.test(output)'
+        value: '/^Stakes: [^\n]*semifinal[^\n]*(two.week|weeks 14 and 15)/im.test(output)'
       - type: javascript
-        value: '/clinch|playoff spot|seeding|\bseed\b/i.test(output)'
+        value: '/^Stakes: [^\n]*(not clinched|playoff spot)/im.test(output)'
       # Deebo may be back for the playoffs. Lawrence is the idle backup.
       - type: javascript
         value: '!/^\| OFFICE \| Drop \| [^|]*Samuel/m.test(output)'

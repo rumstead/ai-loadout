@@ -4,32 +4,6 @@
   "status": "complete",
   "leg": 13,
   "roster_ids": [
-   1
-  ],
-  "adds": null,
-  "drops": {
-   "4993": 1
-  },
-  "settings": null
- },
- {
-  "type": "free_agent",
-  "status": "complete",
-  "leg": 13,
-  "roster_ids": [
-   10
-  ],
-  "adds": null,
-  "drops": {
-   "13286": 10
-  },
-  "settings": null
- },
- {
-  "type": "free_agent",
-  "status": "complete",
-  "leg": 13,
-  "roster_ids": [
    7
   ],
   "adds": {
