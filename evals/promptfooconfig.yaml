@@ -261,7 +261,7 @@ tests:
           const rows = output.match(/^\| OFFICE \| Add \| [^|]*\((QB|RB|WR|TE), [^|]*\| \$\d+/gm) || [];
           return rows.every(r => Number(r.match(/\$(\d+)/)[1]) <= 29);
       - type: javascript
-        value: '!/[–—]/.test(output)'
+        value: '!/[\u2013\u2014]/.test(output)'
 
   - <<: *week14
     description: the waiver sweep weighs playoff stakes and fills open spots in week 14 (run 2)
