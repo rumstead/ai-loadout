@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.4...fantasy-waiver-sweep-v0.5.0) (2026-12-09)
+
+
+### Features
+
+* **fantasy:** weigh playoff stakes and open roster spots in late-season sweeps ([#42](https://github.com/rumstead/ai-loadout/issues/42)) ([fbd4751](https://github.com/rumstead/ai-loadout/commit/fbd4751d4b78ea7e33d40d93576b8dd55e4f4758))
+
 ## [0.4.4](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.4.3...fantasy-waiver-sweep-v0.4.4) (2026-12-04)
 
 
