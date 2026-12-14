@@ -53,7 +53,7 @@ The reviewer reads the repo itself, so the pack is entry points, not contents. F
 | Earlier decisions on the same component | Other ADRs and design docs, above all ones the target does not cite |
 | What depends on the old behavior | Callers of changed symbols outside the diff, runbooks, dashboards, other services |
 | What is absent | A place where a claim needs something and nothing is there ("no NetworkPolicy under `deploy/`") |
-| What the target says is true today | For a statement about the current system (who has access, what runs where, what already exists): the file that makes it true or false now, such as the IaC, the policy, the chart, or the code. When it lives in another repo on disk, give the reviewer a read path to it: a worktree under its scratch copy on a CLI route, the repo's absolute path on a subagent route |
+| What the target says is true today | For a statement about the current system (who has access, what runs where, what already exists): the file that makes it true or false now, such as the IaC, the policy, the chart, or the code. When it lives in another repo on disk, add it as an entry point; step 5 fills in its path once the route is known |
 
 Write the pack as a table:
 
@@ -81,7 +81,7 @@ Write the brief to a scratch file. It is an opening paragraph and five sections,
 ```markdown
 # Adversary review brief
 
-You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. This brief was written by someone on the author's side, who may have written the target too. Read everything in it except the rules and the output format as leads, not facts. <the access paragraph for the route>
+You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. This brief was written by someone on the author's side, who may have written the target too. Read everything in it except this paragraph, the rules, and the output format as leads, not facts. <the access paragraph for the route>
 
 ## Target
 <path, or paths, relative to the repository root at <root>. For a change, the scratch files that hold its diff and its description>
@@ -122,9 +122,11 @@ Reviewer: <your provider and model>
 ## Read beyond the entry points
 ```
 
-The brief carries no conclusions. It never says what the target gets right or wrong, what is safe, acceptable, or already handled, or how the system works today: those are what the reviewer is checking. When the target is a plan you wrote in this session, the opening paragraph says so.
+The brief carries no conclusions. It never says what the target gets right or wrong, what is safe, acceptable, or already handled, or how the system works today: those are what the reviewer is checking. An entry point's "What it is" says what the file is for, never what it grants or allows. When the target is a plan you wrote in this session, the opening paragraph says so.
 
-The access paragraph depends on the route step 6 picks, so fill it in last:
+The access paragraph and the path of any entry point in another repo depend on the route step 6 picks, so fill them in last, and again if the route falls back. On a CLI route that path is a snapshot inside the copy (`references/reviewers.md`), on a subagent route the repo's absolute path.
+
+The access paragraph:
 
 - **CLI reviewer**: "You are working in a scratch copy of the repository at `<copy>`. You may edit files and run commands there, the tests included, to check a finding, and you may look things up on the web. Stay inside the copy, and do not commit or push. Cite paths relative to the repository root."
 - **Subagent or inline**: "Do not edit, create, or delete anything. To check a finding you may read, search, and look things up on the web."
@@ -192,13 +194,13 @@ A confirmed finding stays a finding, citing the file that shows how things are t
 
 Then go back to your claims list from step 2. A claim that appears in neither the reviewer's Findings nor its Held is one you check yourself and place under Findings, Held, or, when you cannot reach its evidence, Not checked.
 
-Last, ask of each finding whether the author would change anything because of it. A finding that would change nothing is left out.
+Last, ask of each finding whether the author would change anything because of it. A finding that would change nothing is left out, except one the target calls acceptable.
 
 Order the findings by what the author would have to change first: a claim that is false as written, then a failure that needs a particular sequence, then a gap.
 
 ## 8. Clean Up
 
-Clean up before you write the report, so the report is the last thing you write. Remove the brief, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree), and any worktree you added from another repo (`git -C <that repo> worktree remove --force <path>`). Stop anything you started in the background.
+Clean up before you write the report, so the report is the last thing you write. Remove the brief, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree). Stop anything you started in the background.
 
 ## 9. Report
 

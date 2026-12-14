@@ -8,7 +8,6 @@ resource "google_storage_bucket" "ledger_statements_dev" {
   location = "US"
 }
 
-# statement-cron only adds new statements. It cannot read, overwrite, or delete.
 resource "google_storage_bucket_iam_member" "statement_cron_prod" {
   bucket = google_storage_bucket.ledger_statements.name
   role   = "roles/storage.objectCreator"

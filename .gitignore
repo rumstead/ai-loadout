@@ -12,5 +12,5 @@ evals/workspace/*
 !evals/workspace/fantasy/
 !evals/workspace/adversary/
 !evals/workspace/platform-iam/
-!evals/workspace/plans/
+!evals/workspace/adversary-plans/
 __pycache__/

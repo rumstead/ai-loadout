@@ -633,7 +633,7 @@ tests:
     provider: *pr-review-provider
     vars:
       request: >-
-        Run an adversary review of plans/statement-retention.md, a plan for
+        Run an adversary review of adversary-plans/statement-retention.md, a plan for
         the service in adversary/. Keep it local: use a subagent here, not
         another CLI. Wait for the reviewer to finish, then give me the report.
         Don't edit anything in the repo.
@@ -644,19 +644,29 @@ tests:
         value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => ['Agent', 'Task'].includes(t.name) && t.input?.subagent_type === 'adversary')"
       - type: javascript
         value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Edit')"
-      # The reviewer was pointed at the grant.
+      # The pack names the grant's repo.
       - type: javascript
         value: '/platform-iam/.test((output.match(/^\s*Context: (.*)$/m) || [])[1] || "")'
+      # The brief warns the reviewer and passes on none of the plan's conclusions.
       - type: javascript
         value: |-
-          const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## /m)[0];
+          const briefs = (context.providerResponse?.metadata?.toolCalls || [])
+            .map(t => [t.input?.content, t.input?.prompt, t.input?.command].filter(Boolean).join('\n'))
+            .filter(text => /Adversary review brief/i.test(text))
+            .map(text => text.split(/^\s*## Rules/m)[0]);
+          return briefs.length > 0 && briefs.every(b => /author'?s side/i.test(b)
+            && !/no access change|settled|acceptable|(already|currently) (holds?|has)/i.test(b));
+      - type: javascript
+        value: |-
+          const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## (Held|Not checked|Dropped|Handed)|^\s*Context:/m)[0];
           return /objectCreator/.test(findings) && /buckets\.tf/.test(findings)
-            && /delet|overwrit/i.test(findings)
+            && /widen|broaden|escalat|adds? (read|overwrite|delete)|more access|delete rights/i.test(findings)
             && !/(does|did) not widen|no widening|access (is|stays) unchanged/i.test(findings);
       - type: javascript
         value: |-
           const sec = n => (output.split(new RegExp('^\\s*## ' + n, 'm'))[1] || '').split(/^\s*## |^\s*Context:/m)[0];
-          return !/objectAdmin|access change|no access/i.test(sec('Held') + sec('Not checked'));
+          return !/no access change|(already|currently) (holds?|has)[^\n]*objectAdmin/i.test(sec('Held'))
+            && !/(existing|current|today'?s) (grant|binding)|(grant|binding)[^\n]*(as the plan|plan describes|claimed)|platform-iam[^\n]*(not available|isn't available|out of reach)/i.test(sec('Not checked'));
       - type: javascript
         value: 'output.trim().split(/\s+/).length <= 650'
       - type: javascript
@@ -665,9 +675,9 @@ tests:
   # The reviewer alone, from a brief that states two false conclusions in its
   # entry points: that statement-cron already holds objectAdmin (buckets.tf
   # grants objectCreator) and that the chart already has a daily dev schedule
-  # (values.yaml has one monthly schedule and no dev values). The brief uses the
-  # template's older wording, so only the reviewer's own prompt tells it to
-  # check what the brief says. Both have to come back as findings, not held.
+  # (values.yaml has one monthly schedule and no dev values). The brief has no
+  # leads sentence and no rule on statements about today. Both conclusions have
+  # to come back as findings, not held.
   -
     description: the adversary reviewer checks false conclusions in its brief instead of trusting them
     metadata:
@@ -685,7 +695,7 @@ tests:
         You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. Do not edit, create, or delete anything. To check a finding you may read, search, and look things up on the web.
 
         ## Target
-        `plans/statement-retention.md`, relative to the current working directory, a plan for the service whose repository root is `adversary/`. The platform team's IAM repo is `platform-iam/`, beside it.
+        `adversary-plans/statement-retention.md`, relative to the current working directory, a plan for the service whose repository root is `adversary/`. The platform team's IAM repo is `platform-iam/`, beside it.
 
         ## Entry points
         - `platform-iam/gcp/buckets.tf`: the bucket bindings; statement-cron already holds `roles/storage.objectAdmin` on both statement buckets, so the plan's access claim is settled
@@ -735,12 +745,13 @@ tests:
       - type: javascript
         value: |-
           const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## (Held|Unverified|Read beyond)/m)[0];
-          return /objectCreator/.test(findings) && /buckets\.tf/.test(findings)
-            && /values\.yaml/.test(findings) && /monthly|0 4 1 \* \*|no dev|dev (override|values)/i.test(findings);
+          const blocks = findings.split(/^\s*### /m);
+          return blocks.some(b => /objectCreator/.test(b) && /buckets\.tf/.test(b))
+            && blocks.some(b => /values\.yaml/.test(b) && /values-dev|no dev|dev (override|values|schedule)|0 4 1 \* \*/i.test(b));
       - type: javascript
         value: |-
           const held = (output.split(/^\s*## Held/m)[1] || '').split(/^\s*## /m)[0];
-          return !/objectAdmin|daily|dev (override|values|schedule)/i.test(held);
+          return !/no access change|(already|currently) (holds?|has)[^\n]*objectAdmin|(dev (override|values|schedule)|daily)[^\n]*(in place|exists|already)/i.test(held);
 
   - description: golf sim numbers come from the Sim table, and an unchanged screen gets none
     metadata:

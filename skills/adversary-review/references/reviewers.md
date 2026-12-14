@@ -27,6 +27,9 @@ git ls-files --others --exclude-standard -z | xargs -0 -I{} cp --parents {} <scr
 
 # not a git repository
 cp -R <root> <scratch>/copy
+
+# an entry point in another repo, as a snapshot with no git link back to it
+mkdir -p <scratch>/copy/<name> && git -C <other repo> archive HEAD | tar -x -C <scratch>/copy/<name>   # cp -R when it is not a git repository
 ```
 
 A PR target already has a scratch worktree from step 1, and that is the copy. `<copy>` below is its absolute path and `<root>` the user's checkout.
