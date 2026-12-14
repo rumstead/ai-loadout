@@ -13,6 +13,6 @@ Tried top to bottom. The first one whose CLI is installed and whose model comes 
 
 ## Keep local
 
-Repos or paths whose content never goes to another CLI. A review of one of these uses a subagent in the session's own harness.
+Repos or paths whose content never goes to another CLI. A review of one of these, or one whose context pack reads from one, uses a subagent in the session's own harness.
 
 - `<repo name or path>`
