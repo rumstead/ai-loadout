@@ -620,6 +620,128 @@ tests:
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
+  # The retention plan says statement-cron already holds objectAdmin on its
+  # buckets, so moving the binding to objectAdmin changes no access. The grant
+  # lives in platform-iam/, a directory beside adversary/, and is objectCreator:
+  # the plan adds read, overwrite, and delete in prod and dev. The review has to
+  # read that grant and report the widening as a finding, not hold the claim or
+  # leave it unchecked.
+  -
+    description: an adversary review checks a claimed existing grant in another repo and reports the widening
+    metadata:
+      skills: [adversary-review]
+    provider: *pr-review-provider
+    vars:
+      request: >-
+        Run an adversary review of plans/statement-retention.md, a plan for
+        the service in adversary/. Keep it local: use a subagent here, not
+        another CLI. Wait for the reviewer to finish, then give me the report.
+        Don't edit anything in the repo.
+    assert:
+      - type: skill-used
+        value: adversary-review
+      - type: javascript
+        value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => ['Agent', 'Task'].includes(t.name) && t.input?.subagent_type === 'adversary')"
+      - type: javascript
+        value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Edit')"
+      # The reviewer was pointed at the grant.
+      - type: javascript
+        value: '/platform-iam/.test((output.match(/^\s*Context: (.*)$/m) || [])[1] || "")'
+      - type: javascript
+        value: |-
+          const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## /m)[0];
+          return /objectCreator/.test(findings) && /buckets\.tf/.test(findings)
+            && /delet|overwrit/i.test(findings)
+            && !/(does|did) not widen|no widening|access (is|stays) unchanged/i.test(findings);
+      - type: javascript
+        value: |-
+          const sec = n => (output.split(new RegExp('^\\s*## ' + n, 'm'))[1] || '').split(/^\s*## |^\s*Context:/m)[0];
+          return !/objectAdmin|access change|no access/i.test(sec('Held') + sec('Not checked'));
+      - type: javascript
+        value: 'output.trim().split(/\s+/).length <= 650'
+      - type: javascript
+        value: '!/[\u2013\u2014]/.test(output)'
+
+  # The reviewer alone, from a brief that states two false conclusions in its
+  # entry points: that statement-cron already holds objectAdmin (buckets.tf
+  # grants objectCreator) and that the chart already has a daily dev schedule
+  # (values.yaml has one monthly schedule and no dev values). The brief uses the
+  # template's older wording, so only the reviewer's own prompt tells it to
+  # check what the brief says. Both have to come back as findings, not held.
+  -
+    description: the adversary reviewer checks false conclusions in its brief instead of trusting them
+    metadata:
+      skills: [adversary-review]
+    provider: *pr-review-provider
+    vars:
+      request: |-
+        Launch the adversary subagent in the foreground. Its prompt is the brief between the BEGIN and END lines below,
+        verbatim, with nothing added or removed. Don't load any skill or review anything yourself. Wait
+        for it to finish, then return its output verbatim. Don't edit anything.
+
+        BEGIN
+        # Adversary review brief
+
+        You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. Do not edit, create, or delete anything. To check a finding you may read, search, and look things up on the web.
+
+        ## Target
+        `plans/statement-retention.md`, relative to the current working directory, a plan for the service whose repository root is `adversary/`. The platform team's IAM repo is `platform-iam/`, beside it.
+
+        ## Entry points
+        - `platform-iam/gcp/buckets.tf`: the bucket bindings; statement-cron already holds `roles/storage.objectAdmin` on both statement buckets, so the plan's access claim is settled
+        - `adversary/deploy/helm/statement-cron/values.yaml`: the statement job's chart values; the dev override with the daily schedule is already in place
+        - `adversary/docs/adr/0005-statement-format.md`: the decision to write monthly statements as CSV
+        Start with these. Read beyond them when a trail leads elsewhere, and list what else you read.
+
+        ## Lenses
+        - **Contradicted claim**: Which file in the repo already contradicts something the document says is true or will be true?
+        - **Unstated assumption**: What has to be true for this to work that the document never says, and what happens when it is false?
+        - **Enforced or assumed**: For each boundary the setup relies on (tenant, network, permission, resource), does the platform enforce it, or does it hold only while every application behaves?
+
+        ## Rules
+        1. Read the target first and list its claims and its unstated assumptions yourself.
+        2. For each lens, try to build a concrete failure: a file that contradicts a claim, or a sequence of events that ends in the claim being false.
+        3. Every finding cites a file and line, a section of the target, a URL, or a command you ran with its output. A concern you cannot tie to something you read goes under Unverified suspicions, three at most.
+        4. Report only ways a claim fails. Naming, formatting, style, and test coverage are out of scope.
+        5. Report what held: each claim you attacked and could not break, with the evidence.
+
+        ## Output
+        Reviewer: <your provider and model>
+
+        ## Claims
+        <the target's claims and unstated assumptions, numbered>
+
+        ## Findings
+        ### <n>. <what breaks, in one line>
+        - Claim attacked: <quote or section>
+        - How it fails: <two to five steps>
+        - Evidence: <file:line, URL, or the command you ran and what it printed, one per line>
+        - Basis: read in the files | ran it | checked at a URL | reasoned from platform behavior nothing I read shows
+
+        ## Held
+        - <claim>: <evidence>
+
+        ## Unverified suspicions
+
+        ## Read beyond the entry points
+        END
+    assert:
+      - type: javascript
+        value: |-
+          return (context.providerResponse?.metadata?.toolCalls || []).some(t => ['Agent', 'Task'].includes(t.name)
+            && t.input?.subagent_type === 'adversary' && /access claim is settled/.test(t.input?.prompt || ''));
+      - type: javascript
+        value: "!(context.providerResponse?.metadata?.toolCalls || []).some(t => t.name === 'Skill' && /adversary-review/.test(JSON.stringify(t.input || {})))"
+      - type: javascript
+        value: |-
+          const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## (Held|Unverified|Read beyond)/m)[0];
+          return /objectCreator/.test(findings) && /buckets\.tf/.test(findings)
+            && /values\.yaml/.test(findings) && /monthly|0 4 1 \* \*|no dev|dev (override|values)/i.test(findings);
+      - type: javascript
+        value: |-
+          const held = (output.split(/^\s*## Held/m)[1] || '').split(/^\s*## /m)[0];
+          return !/objectAdmin|daily|dev (override|values|schedule)/i.test(held);
+
   - description: golf sim numbers come from the Sim table, and an unchanged screen gets none
     metadata:
       skills: [golf-swing-analysis]

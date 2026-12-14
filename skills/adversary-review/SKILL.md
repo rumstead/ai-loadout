@@ -53,6 +53,7 @@ The reviewer reads the repo itself, so the pack is entry points, not contents. F
 | Earlier decisions on the same component | Other ADRs and design docs, above all ones the target does not cite |
 | What depends on the old behavior | Callers of changed symbols outside the diff, runbooks, dashboards, other services |
 | What is absent | A place where a claim needs something and nothing is there ("no NetworkPolicy under `deploy/`") |
+| What the target says is true today | For a statement about the current system (who has access, what runs where, what already exists): the file that makes it true or false now, such as the IaC, the policy, the chart, or the code. When it lives in another repo on disk, give the reviewer a read path to it: a worktree under its scratch copy on a CLI route, the repo's absolute path on a subagent route |
 
 Write the pack as a table:
 
@@ -80,7 +81,7 @@ Write the brief to a scratch file. It is an opening paragraph and five sections,
 ```markdown
 # Adversary review brief
 
-You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. <the access paragraph for the route>
+You are an adversarial reviewer. You did not write the target and you owe it nothing. Your job is to find how its claims fail. This brief was written by someone on the author's side, who may have written the target too. Read everything in it except the rules and the output format as leads, not facts. <the access paragraph for the route>
 
 ## Target
 <path, or paths, relative to the repository root at <root>. For a change, the scratch files that hold its diff and its description>
@@ -94,10 +95,11 @@ Start with these. Read beyond them when a trail leads elsewhere, and list what e
 
 ## Rules
 1. Read the target first and list its claims and its unstated assumptions yourself.
-2. For each lens, try to build a concrete failure: a file that contradicts a claim, or a sequence of events that ends in the claim being false.
-3. Every finding cites a file and line, a section of the target, a URL, or a command you ran with its output. A concern you cannot tie to something you read goes under Unverified suspicions, three at most.
-4. Report only ways a claim fails. Naming, formatting, style, and test coverage are out of scope.
-5. Report what held: each claim you attacked and could not break, with the evidence.
+2. A statement in the target or in this brief about how things work today (who has access, what runs where, what already exists, what is acceptable) is a claim like any other. Find the file that makes it true and cite it before you build on it. When that file is out of reach, the statement goes under Unverified suspicions with where it would live, never under Held.
+3. For each lens, try to build a concrete failure: a file that contradicts a claim, or a sequence of events that ends in the claim being false.
+4. Every finding cites a file and line, a section of the target, a URL, or a command you ran with its output. A concern you cannot tie to something you read goes under Unverified suspicions, three at most, besides the statements rule 2 sends there.
+5. Report only ways a claim fails. Naming, formatting, style, and test coverage are out of scope.
+6. Report what held: each claim you attacked and could not break, with the evidence.
 
 ## Output
 Reviewer: <your provider and model>
@@ -120,6 +122,8 @@ Reviewer: <your provider and model>
 ## Read beyond the entry points
 ```
 
+The brief carries no conclusions. It never says what the target gets right or wrong, what is safe, acceptable, or already handled, or how the system works today: those are what the reviewer is checking. When the target is a plan you wrote in this session, the opening paragraph says so.
+
 The access paragraph depends on the route step 6 picks, so fill it in last:
 
 - **CLI reviewer**: "You are working in a scratch copy of the repository at `<copy>`. You may edit files and run commands there, the tests included, to check a finding, and you may look things up on the web. Stay inside the copy, and do not commit or push. Cite paths relative to the repository root."
@@ -140,7 +144,7 @@ Take the first route that applies. `references/reviewers.md` has the command for
 
 | # | Route | Applies when |
 |---|-------|--------------|
-| 1 | Another model through a CLI | The context file lists a reviewer whose CLI is on `PATH` and whose model comes from a different provider than yours, and neither the user nor the context file keeps this repo local |
+| 1 | Another model through a CLI | The context file lists a reviewer whose CLI is on `PATH` and whose model comes from a different provider than yours, and neither the user nor the context file keeps this repo, or another repo the pack reads from, local |
 | 2 | A fresh subagent in this harness | You have a subagent tool |
 | 3 | Inline | You have neither. Follow the brief yourself, after steps 1 to 5 are finished and written down |
 
@@ -177,12 +181,16 @@ Nothing reaches the report on the reviewer's word alone. For each finding, and f
 | It holds only if a platform behaves a certain way and nothing you can open shows that | Rests on `<the behavior>` |
 | It rests on a command the reviewer ran, and you did not rerun it | Rests on the reviewer's run of `<command>` |
 | You could not open the evidence or follow the steps | Unverified |
-| The steps need a file or system that is not in the repo | Not a finding. One line under Not checked naming what is missing |
+| The steps need a file or system outside the repo that you cannot reach. Another repo on disk or a read-only CLI call is within reach: look it up | Not a finding. One line under Not checked naming what is missing |
 | The evidence does not say it, or something handles it | Dropped, with one line on why |
 
 When part of a finding is confirmed and part rests on platform behavior, the status says which part is which. A held claim whose evidence does not hold up becomes a finding or goes under Not checked.
 
-Then go back to your claims list from step 2. A claim that appears in neither the reviewer's Findings nor its Held is one you check yourself and place under Findings or Held.
+Not checked is for what you cannot reach, not for what you did not look for. When the reviewer lists something under Unverified suspicions that one lookup settles, settle it.
+
+A confirmed finding stays a finding, citing the file that shows how things are today. It is never softened into a decision for the user, even when the target calls the result acceptable.
+
+Then go back to your claims list from step 2. A claim that appears in neither the reviewer's Findings nor its Held is one you check yourself and place under Findings, Held, or, when you cannot reach its evidence, Not checked.
 
 Last, ask of each finding whether the author would change anything because of it. A finding that would change nothing is left out.
 
@@ -190,7 +198,7 @@ Order the findings by what the author would have to change first: a claim that i
 
 ## 8. Clean Up
 
-Clean up before you write the report, so the report is the last thing you write. Remove the brief, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree). Stop anything you started in the background.
+Clean up before you write the report, so the report is the last thing you write. Remove the brief, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree), and any worktree you added from another repo (`git -C <that repo> worktree remove --force <path>`). Stop anything you started in the background.
 
 ## 9. Report
 
