@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/rumstead/ai-loadout/compare/fantasy-start-sit-v0.5.0...fantasy-start-sit-v0.5.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **fantasy:** put early kickoffs in position slots and late ones in flex ([#49](https://github.com/rumstead/ai-loadout/issues/49)) ([0d5a191](https://github.com/rumstead/ai-loadout/commit/0d5a1911859ab5be54671eafe98b5fd83b07e75a))
+
 ## [0.5.0](https://github.com/rumstead/ai-loadout/compare/fantasy-start-sit-v0.4.1...fantasy-start-sit-v0.5.0) (2026-12-09)
 
 
