@@ -55,7 +55,7 @@ Then classify each starting slot:
 
 Usually there are one to three live slots, plus any holes. That's the whole job.
 
-**Slot order.** Once the starters are set, put the earliest kickoffs in the RB, WR and TE slots and the latest in FLEX, so a late scratch can still be replaced from any position. Make that move even when it changes no points.
+**Slot order.** Once the starters are set, put the earliest kickoffs in the RB, WR and TE slots and the latest in FLEX, so a late scratch can still be replaced from any position. Make that move even when it changes no points. A slot move alone keeps the verdict at no changes needed and still gets its rows in `MOVES`.
 
 ## Step 2: Establish the slate
 
@@ -136,7 +136,7 @@ Keep it to a verdict plus three to four bullets per league, then one table of mo
 MOVES
 | League | Move | Player | Price | By |
 |---|---|---|---|---|
-| WORK | Start | Jauan Jennings (WR, SF) at FLEX | | Thu 8:15 PM ET |
+| WORK | Start | Jauan Jennings (WR, SF) at WR | | Thu 8:15 PM ET |
 | WORK | Bench | Jakobi Meyers (WR, JAX) | | Thu 8:15 PM ET |
 | WORK | Add | Tyler Higbee (TE, LAR) | $2 | Wed waivers |
 | WORK | Start | Tyler Higbee (TE, LAR) at TE | | Sun 4:05 PM ET |
@@ -146,11 +146,11 @@ MOVES
 The rows show the format only, with players from a past week and a made-up league name.
 
 - Skip any bullet or line that has nothing real in it. With more than one league, repeat the block per league and write one `MOVES` table at the end.
-- `MOVES` lists every change the user has to make, in the order to make them, one player per row: a `Start` row and a `Bench` row for each swap, a `Start` row alone for a starter moved between slots, plus `Add` and `Drop` rows for a free-agent start. A `Start` row's player always ends with ` at <slot>`, as in `Jauan Jennings (WR, SF) at FLEX`. `League` is the short name from the context, or the league's name in capitals.
-- `By` is the deadline. A `Start` or `Bench` row is the earlier kickoff of the two players in that swap, the one going in and the one coming out, as day, time and ET. Other players in the lineup don't count. A player on bye has no kickoff, so his swap is due by the other player's. An IR move is `now`. A claim and its drop are the league's next waiver run (`Wed waivers` on Sleeper's default), or `now` for a free agent who has cleared waivers.
+- `MOVES` lists every change the user has to make, in the order to make them, one player per row: a `Start` row and a `Bench` row for each swap, a `Start` row alone for a starter moved between slots, plus `Add` and `Drop` rows for a free-agent start. A `Start` row's player always ends with ` at <slot>`, as in `Jauan Jennings (WR, SF) at WR`. `League` is the short name from the context, or the league's name in capitals.
+- `By` is the deadline. A `Start` or `Bench` row is the earlier kickoff of the two players in that swap, the one going in and the one coming out, as day, time and ET. Other players in the lineup don't count. A `Start` row alone is due by the earliest kickoff among the players whose slots change. A player on bye has no kickoff, so his swap is due by the other player's. An IR move is `now`. A claim and its drop are the league's next waiver run (`Wed waivers` on Sleeper's default), or `now` for a free agent who has cleared waivers.
 - `Price` stays empty for lineup rows and holds the bid or waiver priority for an add.
 - With no changes in any league, write `MOVES: none.` instead of the table.
-- When `fantasy-waiver-sweep` ran for the same request, write one `MOVES` table for both and leave out the sweep's own table: the sweep's IR, Add and Drop rows first, then the lineup rows. Where both name a swap for the same slot, keep this skill's rows and drop the sweep's.
+- When `fantasy-waiver-sweep` ran for the same request, write one `MOVES` table for both and leave out the sweep's own table: the sweep's IR, Add and Drop rows first, then the lineup rows. For each league, this skill's `Start` and `Bench` rows replace all of the sweep's.
 
 ## Guidelines that keep the advice honest
 
