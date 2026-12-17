@@ -55,6 +55,8 @@ Then classify each starting slot:
 
 Usually there are one to three live slots, plus any holes. That's the whole job.
 
+**Slot order.** Once the starters are set, put the earliest kickoffs in the RB, WR and TE slots and the latest in FLEX, so a late scratch can still be replaced from any position. Make that move even when it changes no points.
+
 ## Step 2: Establish the slate
 
 Get the week from `https://api.sleeper.app/v1/state/nfl` and the week's games, kickoff times, and Vegas lines from `https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv` (the script's `lines` command reads both). If the harness has a live sports data tool, use it for game statuses and in-progress scores; otherwise search for them. Don't infer the week from memory; screenshots of past and future weeks look identical.
@@ -144,7 +146,7 @@ MOVES
 The rows show the format only, with players from a past week and a made-up league name.
 
 - Skip any bullet or line that has nothing real in it. With more than one league, repeat the block per league and write one `MOVES` table at the end.
-- `MOVES` lists every change the user has to make, in the order to make them, one player per row: a `Start` row and a `Bench` row for each swap, plus `Add` and `Drop` rows for a free-agent start. A `Start` row's player always ends with ` at <slot>`, as in `Jauan Jennings (WR, SF) at FLEX`. `League` is the short name from the context, or the league's name in capitals.
+- `MOVES` lists every change the user has to make, in the order to make them, one player per row: a `Start` row and a `Bench` row for each swap, a `Start` row alone for a starter moved between slots, plus `Add` and `Drop` rows for a free-agent start. A `Start` row's player always ends with ` at <slot>`, as in `Jauan Jennings (WR, SF) at FLEX`. `League` is the short name from the context, or the league's name in capitals.
 - `By` is the deadline. A `Start` or `Bench` row is the earlier kickoff of the two players in that swap, the one going in and the one coming out, as day, time and ET. Other players in the lineup don't count. A player on bye has no kickoff, so his swap is due by the other player's. An IR move is `now`. A claim and its drop are the league's next waiver run (`Wed waivers` on Sleeper's default), or `now` for a free agent who has cleared waivers.
 - `Price` stays empty for lineup rows and holds the bid or waiver priority for an add.
 - With no changes in any league, write `MOVES: none.` instead of the table.
