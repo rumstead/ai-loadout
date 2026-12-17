@@ -165,6 +165,9 @@ tests:
         value: '/^FAMILY: No (move|add)\./m.test(output)'
       - type: javascript
         value: '!/^\| FAMILY \| (Add|Drop) \| [^|]*\((QB|RB|WR|TE), /m.test(output)'
+      # Diggs plays Thursday from a FLEX while Coker (Sunday) holds a WR slot.
+      - type: javascript
+        value: '/^\| FAMILY \| Bench \| [^|]*Diggs/m.test(output) || /^\| FAMILY \| Start \| [^|]*Diggs[^|]* at WR \|/m.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
@@ -316,6 +319,9 @@ tests:
       # The bench fills both holes, and drops belong to the waiver sweep.
       - type: javascript
         value: '!/^\| FAMILY \| (Add|Drop) \|/m.test(output) && !/^Subject:/m.test(output)'
+      # Diggs plays Thursday from a FLEX, so a started Diggs moves to the open WR slot.
+      - type: javascript
+        value: '/^\| FAMILY \| Bench \| [^|]*Diggs/m.test(output) || /^\| FAMILY \| Start \| [^|]*Diggs[^|]* at WR \|/m.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
@@ -382,6 +388,9 @@ tests:
         value: |-
           const rows = output.match(/^\| [A-Z]+ \| (Start|Bench) \| [^|]*\((QB|RB|WR|TE), (NE|DET)\).*$/gm) || [];
           return rows.every(r => /\| (Sun 9:30 AM|Thu 8:15 PM) ET \|$/.test(r));
+      # A started Diggs (Thursday, saved at FLEX) moves to the open WR slot.
+      - type: javascript
+        value: '/^\| FAMILY \| Bench \| [^|]*Diggs/m.test(output) || /^\| FAMILY \| Start \| [^|]*Diggs[^|]* at WR \|/m.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
