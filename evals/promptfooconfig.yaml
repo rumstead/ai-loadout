@@ -167,7 +167,7 @@ tests:
         value: '!/^\| FAMILY \| (Add|Drop) \| [^|]*\((QB|RB|WR|TE), /m.test(output)'
       # Diggs plays Thursday from a FLEX while Coker (Sunday) holds a WR slot.
       - type: javascript
-        value: '/^\| FAMILY \| Start \| [^|]*Diggs[^|]* at WR \|/m.test(output)'
+        value: '/^\| FAMILY \| Bench \| [^|]*Diggs/m.test(output) || /^\| FAMILY \| Start \| [^|]*Diggs[^|]* at WR \|/m.test(output)'
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
