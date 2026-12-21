@@ -3,7 +3,7 @@ name: appsec-review
 description: "Use whenever asked for a security review, or to check code, a file, a diff, a PR, dependencies, or a CI workflow for vulnerabilities, even for one small file with no obvious attack surface. Finds broken authorization, injection, path traversal, SSRF, leaked secrets, weak crypto, risky dependencies, and unsafe GitHub Actions workflows."
 license: MIT
 metadata:
-  version: "0.1.0" # x-release-please-version
+  version: "0.1.1" # x-release-please-version
 ---
 
 # Application Security Review
