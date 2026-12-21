@@ -81,12 +81,12 @@ The reader is on a phone and should get the answer in 30 seconds. Use plain text
 ```
 Subject: Waiver sweep Wk 8: add Jaydon Blue (OFFICE), Mason Taylor for the TE hole (FAMILY)
 
-OFFICE: Add Jaydon Blue (RB, PHI) over Tyjae Spears, drop TreVeyon Henderson. Bid $30 of $74.
+OFFICE: Add Jaydon Blue (RB, PHI) over Tyjae Spears, drop TreVeyon Henderson. Bid \$30 of \$74.
 - Barkley (back) is tracking to miss Sunday, and Blue is the Eagles' only healthy RB.
 - Spears splits the Titans' work with Pollard.
 - Henderson has played 16 to 24% of snaps three weeks running.
-- Risk: if Barkley plays, Blue is a $30 handcuff.
-DEF: Stream Jaguars over Bengals, bid $2 (Colts start a backup QB; implied 17 vs 26; giveaways 1.8 vs 0.9 a game; sacks plus takeaways 3.4 vs 2.9 a game).
+- Risk: if Barkley plays, Blue is a \$30 handcuff.
+DEF: Stream Jaguars over Bengals, bid \$2 (Colts start a backup QB; implied 17 vs 26; giveaways 1.8 vs 0.9 a game; sacks plus takeaways 3.4 vs 2.9 a game).
 K: Keep Bass (Bills implied 27, best available 23).
 
 FAMILY: Add Mason Taylor (TE, NYJ) over Zach Ertz, Hunter Henry to IR, no drop. Use priority #2.
@@ -103,9 +103,9 @@ Sources: bleedinggreennation.com/..., pff.com/...
 MOVES
 | League | Move | Player | Price | By |
 |---|---|---|---|---|
-| OFFICE | Add | Jaydon Blue (RB, PHI) | $30 | Wed waivers |
+| OFFICE | Add | Jaydon Blue (RB, PHI) | \$30 | Wed waivers |
 | OFFICE | Drop | TreVeyon Henderson (RB, NE) | | Wed waivers |
-| OFFICE | Add | Jaguars (DEF) | $2 | Wed waivers |
+| OFFICE | Add | Jaguars (DEF) | \$2 | Wed waivers |
 | OFFICE | Drop | Bengals (DEF) | | Wed waivers |
 | FAMILY | IR | Hunter Henry (TE, NE) | | now |
 | FAMILY | Add | Mason Taylor (TE, NYJ) | priority #2 | Wed waivers |
