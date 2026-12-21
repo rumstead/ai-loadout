@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.5.1...fantasy-waiver-sweep-v0.5.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **skills:** escape dollar amounts that skill arguments replace ([#52](https://github.com/rumstead/ai-loadout/issues/52)) ([1b6ba43](https://github.com/rumstead/ai-loadout/commit/1b6ba43acf3305e6df7adede5eeab1b0c6860f0a))
+
 ## [0.5.1](https://github.com/rumstead/ai-loadout/compare/fantasy-waiver-sweep-v0.5.0...fantasy-waiver-sweep-v0.5.1) (2026-12-17)
 
 
