@@ -111,7 +111,7 @@ Use the canonical PR-review severity rubric (shared across all PR review agents;
 
 | # | Severity | Category | File | Lines | Issue | Attack Path | Suggested Fix |
 |---|----------|----------|------|-------|-------|-------------|---------------|
-| 1 | Critical | Authorization | handlers.go | L57-67 | Delete has no owner check, unlike Get | Any signed-in user sends `DELETE /notes/{id}` with another user's note ID | Add `AND owner_id = $2` and return 404 when no row is deleted |
+| 1 | Critical | Authorization | handlers.go | L57-67 | Delete has no owner check, unlike Get | Any signed-in user sends `DELETE /notes/{id}` with another user's note ID | Add `AND owner_id = ?` and return 404 when no row is deleted |
 
 Category: Authentication, Authorization, Injection, Path Traversal, SSRF, Secrets, Crypto, Data Exposure, Dependencies, CI/CD, Infrastructure
 

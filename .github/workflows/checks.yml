@@ -20,6 +20,10 @@ jobs:
       - name: Validate skills against the Agent Skills spec
         run: |
           for d in skills/*/; do agentskills validate "$d"; done
+      # Claude Code reads $N in a skill body as the Nth argument; write \$N for a literal one.
+      - name: No unescaped dollar-digit in skill bodies
+        run: |
+          if grep -nP '(?<!\\)\$\d' skills/*/SKILL.md; then exit 1; fi
       # gh skill is in preview, so its verdict is informational.
       - name: gh skill publish --dry-run
         continue-on-error: true

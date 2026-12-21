@@ -138,7 +138,7 @@ MOVES
 |---|---|---|---|---|
 | WORK | Start | Jauan Jennings (WR, SF) at WR | | Thu 8:15 PM ET |
 | WORK | Bench | Jakobi Meyers (WR, JAX) | | Thu 8:15 PM ET |
-| WORK | Add | Tyler Higbee (TE, LAR) | $2 | Wed waivers |
+| WORK | Add | Tyler Higbee (TE, LAR) | \$2 | Wed waivers |
 | WORK | Start | Tyler Higbee (TE, LAR) at TE | | Sun 4:05 PM ET |
 | WORK | Bench | Sam LaPorta (TE, DET) | | Sun 4:05 PM ET |
 ```
