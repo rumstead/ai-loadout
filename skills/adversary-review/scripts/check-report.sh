@@ -34,7 +34,7 @@ fi
 if ((entries != views)); then
   say "$entries premise entries but $views lines starting \"Target's view: \""
 fi
-if section Premise | grep -Eiq "misses|(cannot|can't|does not|doesn't) meet|(did not|didn't|not) (check|verif)|unverified|could not (fetch|open|reach)"; then
+if grep -Eiq "misses|(cannot|can't|does not|doesn't) meet|(did not|didn't|not) (check|verif)|unverified|could not (fetch|open|reach)" < <(section Premise); then
   say "a premise entry says it misses a constraint or was not verified: step 7 leaves that alternative out"
 fi
 

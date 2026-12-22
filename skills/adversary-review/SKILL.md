@@ -19,10 +19,13 @@ Every step runs for every target. A small repo or a short document changes how l
 | Given | Target |
 |-------|--------|
 | A file or directory | That path |
-| A PR number or URL | The PR description, its diff, and its files. Read the metadata with `gh pr view <PR> --json title,body,files,baseRefName`, then `git fetch <remote> pull/<PR#>/head` and `git worktree add <scratch>/pr-<PR#>-adversary FETCH_HEAD`. Save the description and `git diff <merge-base>...FETCH_HEAD` to scratch files, since the worktree alone does not show what the PR deletes |
-| A branch, or "my changes" | The diff against the merge base with the default branch and the commit messages, both saved to scratch files. A branch that is not checked out also gets `git worktree add <scratch>/<branch>-adversary <branch>`. Uncommitted changes are part of "my changes" |
+| A PR number or URL | The PR description, its diff, and its files, from `resolve-target.sh pr <PR> <scratch>`. The diff is against the PR's own base branch, and the worktree alone does not show what the PR deletes |
+| A branch | The diff against the merge base with the default branch and the commit messages, from `resolve-target.sh branch <branch> <scratch>`. A branch that is not checked out also gets a scratch worktree |
+| "My changes" | The same for the working tree, uncommitted and untracked changes included, from `resolve-target.sh changes <scratch>` |
 | An issue or document URL | The page, read with whatever tool can fetch it and saved to a scratch file. If nothing can read it, say so and stop |
 | Nothing | The plan or design under discussion in the conversation, written to a scratch file as the conversation states it, with nothing added or fixed |
+
+`resolve-target.sh` is in this skill's `scripts/` folder. Run it with `bash` from inside the repository. It prints one `key: value` line for each thing it wrote: `worktree`, `description`, `diff`, `files`, `commits`, `base`, and `merge-base`. When it fails, report what it printed and stop. With no shell, read the PR or branch with whatever tool can, and save the description and the diff to scratch files.
 
 Anything after the target is an extra entry point (a path) or a focus ("focus on rollback"). When two targets fit and nothing separates them, ask once.
 
