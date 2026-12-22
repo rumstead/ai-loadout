@@ -24,10 +24,11 @@ Accept one or more issue URLs or numbers. Fetch the PR details before deciding w
 - Prefer `gh` when it is installed and authenticated. Check with `gh auth status` first, and fall through to the raw git commands below if it is not logged in.
 - Get PR metadata and linked issue references with `gh pr view <PR URL or number> --json title,body,baseRefName,headRefName,files,commits,closingIssuesReferences`.
 - Fetch every linked issue with `gh issue view <issue number> --repo <owner>/<repo> --comments`.
-- Get the PR diff: `git --no-pager diff $(git merge-base HEAD main)..HEAD`
-- Get the file list: `git --no-pager diff --stat $(git merge-base HEAD main)..HEAD`
-- Get commit messages: `git --no-pager log --format="%h %s%n%b" $(git merge-base HEAD main)..HEAD`
-- If `main` doesn't work, try `master`. The fallback assumes the PR branch is checked out locally; for a PR from a fork, first run `git fetch <remote> pull/<PR#>/head` and diff `FETCH_HEAD` against its merge base instead.
+- `<base>` is the PR's `baseRefName`, fetched with `git fetch <remote> <baseRefName>` and read as `FETCH_HEAD`. With no PR, or when `gh` is not logged in, it is the default branch: `main`, then `master`.
+- Get the PR diff: `git --no-pager diff $(git merge-base HEAD <base>)..HEAD`
+- Get the file list: `git --no-pager diff --stat $(git merge-base HEAD <base>)..HEAD`
+- Get commit messages: `git --no-pager log --format="%h %s%n%b" $(git merge-base HEAD <base>)..HEAD`
+- The fallback assumes the PR branch is checked out locally; for a PR from a fork, first run `git fetch <remote> pull/<PR#>/head`, keep its commit (`git rev-parse FETCH_HEAD`), and diff that against its merge base with `<base>` instead.
 
 **Materialize the PR head for subagents.** Subagents may not have terminal access, so check the PR code out somewhere plain file reads work:
 

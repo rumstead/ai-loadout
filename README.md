@@ -167,7 +167,7 @@ also carries `<skill>.zip` for uploading to claude.ai.
 
 Every PR runs the Agent Skills validator (`skills-ref`), `claude plugin validate`
 and `claude plugin test` on the mods, shellcheck on the shell scripts, the
-unit tests under `shared/`, `shared/sync.sh --check`, and gitleaks with an
+unit tests under `shared/` and `tests/`, `shared/sync.sh --check`, and gitleaks with an
 extra rule for Sleeper IDs.
 
 Evals run only on a PR labeled `run-evals`, and again on each push while the
