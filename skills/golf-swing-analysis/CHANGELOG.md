@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/rumstead/ai-loadout/compare/golf-swing-analysis-v0.6.0...golf-swing-analysis-v0.7.0) (2026-12-22)
+
+
+### Features
+
+* **golf-swing-analysis:** find the swing on frame sheets and read the session contact sheets ([#61](https://github.com/rumstead/ai-loadout/issues/61)) ([9f7a720](https://github.com/rumstead/ai-loadout/commit/9f7a720952ca1a1f1f96d50920aab29e9437061c))
+
 ## [0.6.0](https://github.com/rumstead/ai-loadout/compare/golf-swing-analysis-v0.5.0...golf-swing-analysis-v0.6.0) (2026-11-16)
 
 

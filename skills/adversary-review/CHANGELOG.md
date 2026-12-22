@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.2.1...adversary-review-v0.3.0) (2026-12-22)
+
+
+### Features
+
+* **adversary-review:** resolve PR, branch and working tree targets with a script ([#60](https://github.com/rumstead/ai-loadout/issues/60)) ([4a036de](https://github.com/rumstead/ai-loadout/commit/4a036de3b98a34aa379347c6382f6e92d314153d))
+
 ## [0.2.1](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.2.0...adversary-review-v0.2.1) (2026-12-22)
 
 
