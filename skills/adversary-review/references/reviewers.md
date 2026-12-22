@@ -36,6 +36,8 @@ A PR target already has a scratch worktree from step 1, and that is the copy. `<
 
 ## Another model through a CLI
 
+Before you run either CLI, reread the user's request. When it limits the route ("keep it local", "use a subagent", "no other CLI"), stop here and start a subagent.
+
 Go down the reviewers in the context file and take the first one whose CLI is on `PATH` and whose model comes from a different provider than the session's. The order is the user's preference, so an earlier row wins over a later row for the harness you are running in. A model id of `auto` is skipped, since it can resolve to the session's own provider.
 
 ### `copilot`
