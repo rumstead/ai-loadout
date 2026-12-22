@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.1.1...adversary-review-v0.2.0) (2026-12-22)
+
+
+### Features
+
+* **adversary-review:** challenge the target's premise ([#54](https://github.com/rumstead/ai-loadout/issues/54)) ([c1762cd](https://github.com/rumstead/ai-loadout/commit/c1762cd4030c08f8ae96a04f385a452dc18c22d6))
+
 ## [0.1.1](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.1.0...adversary-review-v0.1.1) (2026-12-14)
 
 
