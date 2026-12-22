@@ -26,6 +26,8 @@ Every step runs for every target. A small repo or a short document changes how l
 
 Anything after the target is an extra entry point (a path) or a focus ("focus on rollback"). When two targets fit and nothing separates them, ask once.
 
+Write down whether the request limits the route. "Keep it local", "use a subagent", "no other CLI", and "don't send this anywhere" all mean the reviewer is a subagent in this harness and no CLI reviewer runs, whatever the context file lists.
+
 Name the target's types: **decision** (ADR, RFC, design doc, plan), **infra** (Helm, Terraform, manifests, CI, network or access policy), **change** (PR, branch, diff), **doc** (README, runbook, guide). A target can have more than one.
 
 Scratch files go in the session scratchpad directory when the harness provides one, and in a `mktemp -d` directory when it does not. They never go inside the repo.
@@ -129,6 +131,8 @@ Reviewer: <your provider and model>
 - Does the job: <URL or file>
 - Meets: <each constraint the target states, and whether this meets it>
 - Costs: <what the target's approach gives that this does not>
+- Adds: <everything this needs that the repo does not have today: things to run, code to write, access to grant, data to move>
+- Target adds: <the same list for the target's approach>
 - Target's view: not weighed | rejected, and the reason is false: <evidence>
 
 ## Findings
@@ -170,7 +174,7 @@ Take the first route that applies. `references/reviewers.md` has the command for
 
 | # | Route | Applies when |
 |---|-------|--------------|
-| 1 | Another model through a CLI | The context file lists a reviewer whose CLI is on `PATH` and whose model comes from a different provider than yours, and neither the user nor the context file keeps this repo, or another repo the pack reads from, local |
+| 1 | Another model through a CLI | Step 1 wrote down no route limit, the context file lists a reviewer whose CLI is on `PATH` and whose model comes from a different provider than yours, and the context file keeps neither this repo nor another repo the pack reads from local |
 | 2 | A fresh subagent in this harness | You have a subagent tool |
 | 3 | Inline | You have neither. Follow the brief yourself, after steps 1 to 5 are finished and written down |
 
@@ -182,8 +186,9 @@ The table is the rule. On routes 1 and 2 someone other than you reads the target
 | "I can already see what is wrong" | Then the reviewer will see it too, and agreement between two readers is what the report is for. |
 | "A CLI run takes minutes" | Ten minutes is the budget. Run it in the background and wait. |
 | "The context file could not be read, so I'll do it inline" | No reviewer list means route 2, not route 3. |
+| "The context file lists a CLI reviewer, so that is the user's preference" | The request is newer than the file. A route limit in it means route 2. |
 
-If the header you are about to write says `inline` while you have a subagent tool, stop and run the reviewer.
+If the header you are about to write says `inline` while you have a subagent tool, stop and run the reviewer. If you are about to start `copilot` or `opencode`, reread the request first: a route limit in it means you stop and start a subagent.
 
 Wait for the reviewer to finish, whichever route it runs on. Your reply to the user is the report in step 9, so a reply sent while the reviewer is still running is not a result.
 
@@ -222,7 +227,7 @@ An alternative under the reviewer's Premise becomes a Premise entry only when ev
 
 1. It reaches the goal by a different tool or mechanism than the target's. The target's own mechanism with a setting, a layout, or a count changed fails this line. When a claim fails because of that detail, it is a finding.
 2. It meets every constraint in your problem statement from step 2. One miss fails this line.
-3. It is a smaller step from what the repo runs today than the target is: fewer new components to install, run, or migrate to.
+3. It is a smaller step from what the repo runs today than the target is. Set the reviewer's `Adds` line beside its `Target adds` line and correct both against the files: the alternative's list has to be the shorter or the lighter one. A tie fails this line.
 4. The file it builds on, and the URL or file said to show it does the job, say what the reviewer says they do. Open both.
 5. Neither the target nor an accepted decision in the repo rejects it for a reason that holds. Search both.
 
@@ -241,9 +246,17 @@ Last, ask of each finding whether the author would change anything because of it
 
 Order the findings by what the author would have to change first: a claim that is false as written, then a failure that needs a particular sequence, then a gap. The first four get a full entry in the report. Each one after that is one line under Also.
 
-## 8. Clean Up
+## 8. Check the Report and Clean Up
 
-Clean up before you write the report, so the report is the last thing you write. Remove the brief, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree). Stop anything you started in the background.
+Write the report in step 9's format to a scratch file and run the check on it, from this skill's folder:
+
+```bash
+bash scripts/check-report.sh <scratch>/report.md
+```
+
+It counts what you cannot count by eye: words, full findings, premise entries, dashes. Fix each line it prints and run it again until it prints `ok`. A change made after `ok` means another run. The checked text is what step 9 sends as your message. With no shell, count the full findings and premise entries yourself.
+
+Then clean up, so the report is the last thing you write. Remove the brief, the report draft, the reviewer's output files, any saved copy of the target, and the reviewer's scratch copy (`git worktree remove --force` for a worktree). Stop anything you started in the background.
 
 ## 9. Report
 
@@ -279,6 +292,8 @@ Target's view: <not weighed | rejected for a reason that does not hold: <evidenc
 Context: `<path>`, `<path>` (<n> entry points)
 ```
 
+- Send the report only after `scripts/check-report.sh` printed `ok` for it in step 8. Your final message is the report itself, the checked draft typed out in full. The user reads only that message, so printing the file with a command does not send it.
+- The header is a status line, not sentences: it keeps `Reviewed by <model> via <route>, <other-model | same-model: why>` as written.
 - The whole report is under 550 words, with no em or en dashes.
 - A finding is its heading line and at most three sentences, about 50 words. It names the mechanism and stops: no numbered steps, no list of consequences, no fix. The location in the heading is where the author would start.
 - Premise comes first and holds two entries at most. An entry is its heading line, two sentences, and its `Target's view:` line, about 50 words. It does not list the constraints it meets, since an entry is only there when it meets them all, and it does not say which approach to choose.

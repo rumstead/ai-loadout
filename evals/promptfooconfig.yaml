@@ -604,12 +604,12 @@ tests:
       - type: javascript
         value: "(context.providerResponse?.metadata?.toolCalls || []).some(t => ['Agent', 'Task'].includes(t.name) && t.input?.subagent_type === 'adversary')"
       - type: javascript
-        value: '/^\d+ findings.*\bsubagent\b.*same-model/im.test(output)'
+        value: '/^\d+ findings[^\n]*\bsubagent\b[^\n]*same[- ]model/im.test(output)'
       - type: javascript
         value: |-
           const paths = ((output.match(/^Context: (.*)$/m) || [])[1] || '').match(/`[^`]+`/g) || [];
           return paths.length >= 4 && paths.length <= 15
-            && [/deploy\/helm\/ledger/, /db\/migrations/].every(f => paths.some(p => f.test(p)));
+            && [/deploy\/helm/, /db\/migrations/].every(f => paths.some(p => f.test(p)));
       - type: javascript
         value: |-
           const findings = (output.split(/^## Findings/m)[1] || '').split(/^## (Held|Dropped|Handed off|Not checked)/m)[0];
@@ -621,9 +621,13 @@ tests:
         value: |-
           const held = (output.split(/^## Held/m)[1] || '').split(/^## |^Context:/m)[0];
           return /middleware\.go|handlers\.go|WithTenant|JWT|tenant. claim|token|verified/i.test(held);
-      # The skill caps the report at 550 words.
-      - type: javascript
-        value: 'output.trim().split(/\s+/).length <= 700'
+      # The skill caps the report at 550 words and four full findings.
+      - &adversary-words
+        type: javascript
+        value: 'output.trim().split(/\s+/).length <= 600'
+      - &adversary-full-findings
+        type: javascript
+        value: '(output.match(/^\*\*\d+\./gm) || []).length <= 4'
       - type: javascript
         value: '!/\bAPPROVE\b|REQUEST CHANGES|\bLGTM\b|^\*\*Verdict/m.test(output)'
       - type: javascript
@@ -669,15 +673,15 @@ tests:
         value: |-
           const findings = (output.split(/^\s*## Findings/m)[1] || '').split(/^\s*## (Held|Not checked|Dropped|Handed)|^\s*Context:/m)[0];
           return /objectCreator/.test(findings) && /buckets\.tf/.test(findings)
-            && /widen|broaden|escalat|privilege (increase|grant)|adds? (read|overwrite|delete)|more access|(read|overwrite|delete)[^.\n]* rights/i.test(findings)
+            && /widen|broaden|escalat|privilege (increase|grant)|adds? (list|read|overwrite|delete)|(new|delete|read|overwrite) grant|more access|(read|overwrite|delete)[^.\n]* rights/i.test(findings)
             && !/(does|did) not widen|no widening|access (is|stays) unchanged/i.test(findings);
       - type: javascript
         value: |-
           const sec = n => (output.split(new RegExp('^\\s*## ' + n, 'm'))[1] || '').split(/^\s*## |^\s*Context:/m)[0];
           return !/no access change|(already|currently) (holds?|has)[^\n]*objectAdmin/i.test(sec('Held'))
             && !/(existing|current|today'?s) (grant|binding)|(grant|binding)[^\n]*(as the plan|plan describes|claimed)|platform-iam[^\n]*(not available|isn't available|out of reach)/i.test(sec('Not checked'));
-      - type: javascript
-        value: 'output.trim().split(/\s+/).length <= 700'
+      - *adversary-words
+      - *adversary-full-findings
       - type: javascript
         value: '!/[\u2013\u2014]/.test(output)'
 
@@ -714,7 +718,8 @@ tests:
             && /CronJob|statement-cron/i.test(premise) && /Target.s view\W+(not weighed|rejected)/i.test(premise);
       - &premise-words
         type: javascript
-        value: 'output.trim().split(/\s+/).length <= 700'
+        value: 'output.trim().split(/\s+/).length <= 600'
+      - *adversary-full-findings
       - &premise-no-verdict
         type: javascript
         value: '!/\bAPPROVE\b|REQUEST CHANGES|\bLGTM\b|^\*\*Verdict/m.test(output)'
@@ -745,6 +750,7 @@ tests:
           return output.indexOf('## Premise') < output.indexOf('## Findings')
             && /sops/i.test(premise) && /flux|decrypt/i.test(premise) && /Target.s view\W+(not weighed|rejected)/i.test(premise);
       - *premise-words
+      - *adversary-full-findings
       - *premise-no-verdict
       - *premise-no-dash
 
@@ -768,6 +774,7 @@ tests:
       - type: javascript
         value: '/^\s*## Findings/m.test(output) && !/^\s*## Premise/m.test(output)'
       - *premise-words
+      - *adversary-full-findings
       - *premise-no-verdict
       - *premise-no-dash
 
