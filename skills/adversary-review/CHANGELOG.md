@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.2.0...adversary-review-v0.2.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **adversary-review:** enforce the report limits and the request's route limit ([#58](https://github.com/rumstead/ai-loadout/issues/58)) ([fb9d3ab](https://github.com/rumstead/ai-loadout/commit/fb9d3ab175dc2fba8b4713d9a57d068a1f7f1023))
+
 ## [0.2.0](https://github.com/rumstead/ai-loadout/compare/adversary-review-v0.1.1...adversary-review-v0.2.0) (2026-12-22)
 
 
