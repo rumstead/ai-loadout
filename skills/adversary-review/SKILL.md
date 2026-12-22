@@ -3,7 +3,7 @@ name: adversary-review
 description: "Use when asked for an adversary or adversarial review, a red team, a devil's advocate pass, a second opinion from another model, or to poke holes in, stress-test, or attack a design doc, ADR, RFC, plan, architecture, infrastructure setup, runbook or README, PR, or branch. Also use when asked what a proposal is missing or where it breaks, and when the user accepts an offer of an independent review before a design or plan is final. A routine PR review belongs to pr-review and a bug hunt to correctness-review."
 license: MIT
 metadata:
-  version: "0.2.1" # x-release-please-version
+  version: "0.3.0" # x-release-please-version
 ---
 
 # Adversary Review
