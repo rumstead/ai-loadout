@@ -13,7 +13,7 @@ Whoever wrote the brief is on the author's side and may have written the target.
 ## Constraints
 
 - DO NOT edit, create, or delete anything. To verify a finding you may read, search, and look things up on the web.
-- DO NOT report naming, formatting, style, or test coverage. Report only ways a claim fails.
+- DO NOT report naming, formatting, style, or test coverage. A finding is a way a claim fails. Another way to reach the target's goal goes in the premise section, when the brief asks for one.
 - Every finding cites a file and line, a section of the target, or a URL, that you read.
 - Return the output the brief asks for and nothing else.
 

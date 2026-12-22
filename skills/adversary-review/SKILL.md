@@ -8,7 +8,7 @@ metadata:
 
 # Adversary Review
 
-An adversary review attacks what a target claims. A reviewer that did not write the target, running on a different model where one is configured, tries to break each claim against the repo. You are the orchestrator: you choose what the reviewer reads, write its brief, and check what it sends back. The reviewer does the attacking. A reviewer on another model works in a scratch copy of the repo, where it may edit files and run commands, tests included, to check what it finds. It never works in the user's checkout.
+An adversary review attacks what a target claims and whether the target is the right answer to its problem. A reviewer that did not write the target, running on a different model where one is configured, tries to break each claim against the repo. You are the orchestrator: you choose what the reviewer reads, write its brief, and check what it sends back. The reviewer does the attacking. A reviewer on another model works in a scratch copy of the repo, where it may edit files and run commands, tests included, to check what it finds. It never works in the user's checkout.
 
 Line-level bugs, style, and test coverage belong to `pr-review` and `correctness-review`. When one turns up, it goes under Handed Off in one line.
 
@@ -30,7 +30,7 @@ Name the target's types: **decision** (ADR, RFC, design doc, plan), **infra** (H
 
 Scratch files go in the session scratchpad directory when the harness provides one, and in a `mktemp -d` directory when it does not. They never go inside the repo.
 
-## 2. List the Claims
+## 2. List the Claims and the Problem
 
 Read the target and write down what it asserts, decides, or relies on, one sentence each, in the target's own words where it has them:
 
@@ -41,6 +41,14 @@ Read the target and write down what it asserts, decides, or relies on, one sente
 For a change, the claims come from the PR description, commit messages, doc comments, and what the tests assert. For a bare config directory, the claims are what those files have to guarantee for the system to work the way its README and callers assume, and the report says they were inferred.
 
 Aim for five to twelve claims. The reviewer never sees this list. It is for building the context pack and for checking in step 7 that no claim was skipped.
+
+Then write the problem apart from the solution, in three parts:
+
+- **Goal**: what has to be true when the work is done, with the tool or design the target chose left out ("secrets kept in git reach the cluster decrypted", not "adopt Sealed Secrets")
+- **Constraints**: the requirements and limits the target states, in its words
+- **Today**: what the repo runs now for the same job, or for one next to it
+
+A target that never states its goal gets one inferred from what it does, and the report says it was inferred.
 
 ## 3. Build the Context Pack
 
@@ -53,6 +61,7 @@ The reviewer reads the repo itself, so the pack is entry points, not contents. F
 | Earlier decisions on the same component | Other ADRs and design docs, above all ones the target does not cite |
 | What depends on the old behavior | Callers of changed symbols outside the diff, runbooks, dashboards, other services |
 | What is absent | A place where a claim needs something and nothing is there ("no NetworkPolicy under `deploy/`") |
+| What already does the job, or one next to it | The tool, chart, job, operator, or library the repo runs today for the same kind of work, whether or not the target names it |
 | What the target says is true today | For a statement about the current system (who has access, what runs where, what already exists): the file that makes it true or false now, such as the IaC, the policy, the chart, or the code. When it lives in another repo on disk, add it as an entry point; step 5 fills in its path once the route is known |
 
 Write the pack as a table:
@@ -64,6 +73,7 @@ Write the pack as a table:
 - One file or directory per row, 15 rows at most, not counting paths the user typed. Use a directory when three or more of its files matter.
 - "What it is" describes the file. It never says what you think is wrong with it.
 - "Claims" holds the numbers of the claims from step 2 the row bears on. A row with no claim number is not in the pack, however small the repo is.
+- A row for what the repo runs today for the problem carries "problem" in the Claims column, beside any claim numbers. Every pack has at least one, or the report says the repo runs nothing for this job.
 - A path the user typed after the target always goes in, with "user" in the Claims column when no claim fits. Nothing else gets "user".
 
 The pack is a selection. A file that only shares a directory or a topic with the target stays out, and the reviewer can still reach it when a trail leads there.
@@ -72,11 +82,11 @@ Open each candidate only far enough to know why it belongs. Reading it closely i
 
 ## 4. Pick the Lenses
 
-Read `references/lenses.md` and pick three to five lenses for the target's types, by the names that file gives them. A focus the user named replaces the picks it conflicts with.
+Read `references/lenses.md` and pick three to five lenses for the target's types, by the names that file gives them. A focus the user named replaces the picks it conflicts with. The three premise questions at the top of that file are not picks: they go into every brief.
 
 ## 5. Write the Brief
 
-Write the brief to a scratch file. It is an opening paragraph and five sections, in this order, and nothing else. Paths in it are absolute or relative to a root it names. The entry points carry the pack's first two columns and leave the claim numbers out:
+Write the brief to a scratch file. It is an opening paragraph and six sections, in this order, and nothing else. Paths in it are absolute or relative to a root it names. The entry points carry the pack's first two columns and leave the claim numbers out:
 
 ```markdown
 # Adversary review brief
@@ -93,19 +103,33 @@ Start with these. Read beyond them when a trail leads elsewhere, and list what e
 ## Lenses
 - **<lens name>**: <the lens's question, copied from lenses.md>
 
+## Premise
+- <each of the three premise questions, copied from lenses.md>
+
 ## Rules
 1. Read the target first and list its claims and its unstated assumptions yourself.
 2. A statement in the target or in this brief about how things work today (who has access, what runs where, what already exists, what is acceptable) is a claim like any other. Find the file that makes it true and cite it before you build on it. When that file is out of reach, the statement goes under Unverified suspicions with where it would live, never under Held.
 3. For each lens, try to build a concrete failure: a file that contradicts a claim, or a sequence of events that ends in the claim being false.
 4. Every finding cites a file and line, a section of the target, a URL, or a command you ran with its output. A concern you cannot tie to something you read goes under Unverified suspicions, three at most, besides the statements rule 2 sends there.
-5. Report only ways a claim fails. Naming, formatting, style, and test coverage are out of scope.
+5. A finding is a way a claim fails. Naming, formatting, style, and test coverage are out of scope.
 6. Report what held: each claim you attacked and could not break, with the evidence.
+7. Answer the premise questions under Premise, never under Findings. Name two alternatives at most. An alternative is a different tool or mechanism that meets every constraint the target states and is a smaller step from what the repo runs today than the target is. The target's own mechanism with a detail changed is not one. Each one cites the file in the repo it builds on and a URL or file showing it does the job. One the target already weighs and rejects counts only when you can cite what makes its reason false.
 
 ## Output
 Reviewer: <your provider and model>
 
 ## Claims
 <the target's claims and unstated assumptions, numbered>
+
+## Premise
+- Problem: <the goal in one sentence, with the target's chosen tool or design left out>
+- Doing nothing: <what it costs and the file that shows it, or "not shown">
+### <an alternative, in one line>
+- Builds on: <file:line of what the repo runs today>
+- Does the job: <URL or file>
+- Meets: <each constraint the target states, and whether this meets it>
+- Costs: <what the target's approach gives that this does not>
+- Target's view: not weighed | rejected, and the reason is false: <evidence>
 
 ## Findings
 ### <n>. <what breaks, in one line>
@@ -192,11 +216,30 @@ Not checked is for what you cannot reach, not for what you did not look for. Whe
 
 A confirmed finding stays a finding, citing the file that shows how things are today. It is never softened into a decision for the user, even when the target calls the result acceptable.
 
+### The premise
+
+An alternative under the reviewer's Premise becomes a Premise entry only when every line here is true:
+
+1. It reaches the goal by a different tool or mechanism than the target's. The target's own mechanism with a setting, a layout, or a count changed fails this line. When a claim fails because of that detail, it is a finding.
+2. It meets every constraint in your problem statement from step 2. One miss fails this line.
+3. It is a smaller step from what the repo runs today than the target is: fewer new components to install, run, or migrate to.
+4. The file it builds on, and the URL or file said to show it does the job, say what the reviewer says they do. Open both.
+5. Neither the target nor an accepted decision in the repo rejects it for a reason that holds. Search both.
+
+An alternative that fails a line is left out of the report. One that passes all five is marked not weighed, or, when the target rejects it for a reason a file or URL contradicts, rejected for a reason that does not hold, citing that file or URL.
+
+| Other result | In the report |
+|--------------|---------------|
+| The reviewer shows the goal is already met, or that doing nothing costs nothing the target names | A Premise entry, citing the file that shows it |
+| You cannot reach the evidence for line 4 | Not checked |
+
+A premise entry that survives is never softened or left out because the target's approach also works. Which approach to take is the user's call, and they can only make it when the other one is in front of them.
+
 Then go back to your claims list from step 2. A claim that appears in neither the reviewer's Findings nor its Held is one you check yourself and place under Findings, Held, or, when you cannot reach its evidence, Not checked.
 
 Last, ask of each finding whether the author would change anything because of it. A finding that would change nothing is left out, except one the target calls acceptable.
 
-Order the findings by what the author would have to change first: a claim that is false as written, then a failure that needs a particular sequence, then a gap.
+Order the findings by what the author would have to change first: a claim that is false as written, then a failure that needs a particular sequence, then a gap. The first four get a full entry in the report. Each one after that is one line under Also.
 
 ## 8. Clean Up
 
@@ -209,15 +252,23 @@ The report is for a person deciding what to change, so it is short. A reader get
 ```markdown
 # Adversary Review: <target>
 
-<n> findings. Reviewed by <provider and model> via <copilot | opencode | subagent | inline>, <other-model | same-model: <no context file | context file not readable | repo kept local | <cli>: <how it failed>>>. Lenses: <names from lenses.md>.
+<n> findings, <m> premise challenges. Reviewed by <provider and model> via <copilot | opencode | subagent | inline>, <other-model | same-model: <no context file | context file not readable | repo kept local | <cli>: <how it failed>>>. Lenses: <names from lenses.md>.
+
+## Premise
+
+**<the other approach, in a clause>** (`<file it builds on>`)
+<What it would take, in one sentence.> <What the target's approach gives that it does not, in one sentence.>
+Target's view: <not weighed | rejected for a reason that does not hold: <evidence>>
 
 ## Findings
 
 **1. <what breaks>** (`<file:line>`)
 <The claim in the target's words and how it fails, in one to three sentences.> <Status, when it is not Confirmed.>
 
+<findings 2, 3, and 4 in the same shape>
+
 ## Also
-- <what breaks> (`<file:line>`)
+- <the fifth finding and each one after it: what breaks> (`<file:line>`)
 
 ## Held
 - <claim>: <the evidence, in a clause>
@@ -228,12 +279,13 @@ The report is for a person deciding what to change, so it is short. A reader get
 Context: `<path>`, `<path>` (<n> entry points)
 ```
 
-- The whole report is under 500 words.
+- The whole report is under 550 words, with no em or en dashes.
 - A finding is its heading line and at most three sentences, about 50 words. It names the mechanism and stops: no numbered steps, no list of consequences, no fix. The location in the heading is where the author would start.
-- Five findings at most get a full entry: the five the author would change first. Each one after that is a single line under `## Also`.
+- Premise comes first and holds two entries at most. An entry is its heading line, two sentences, and its `Target's view:` line, about 50 words. It does not list the constraints it meets, since an entry is only there when it meets them all, and it does not say which approach to choose.
+- Four findings at most get a full entry: the four the author would change first. Each one after that is a single line under `## Also`.
 - Held has five lines at most: the claims a reader would most expect to see attacked.
-- A section with nothing in it is left out, `## Also` included. `## Dropped` (reviewer findings that did not survive) and `## Handed off` (bugs and style for another review) appear only when they have a line to hold, one line each.
+- A section with nothing in it is left out, `## Premise` and `## Also` included. `## Dropped` (reviewer findings that did not survive) and `## Handed off` (bugs and style for another review) appear only when they have a line to hold, one line each.
 - Context is the pack's paths on one line, so the user can rerun with more.
-- The claims list, the pack table, the "How it fails" steps, and the reviewer's raw output stay out of the report. Give any of them when the user asks.
+- The claims list, the problem statement, the pack table, the "How it fails" steps, and the reviewer's raw output stay out of the report. Give any of them when the user asks.
 - The report does not say whether to accept, approve, reject, or merge the target: that call is the user's.
 - The report is your final message. Nothing follows it except one line naming anything you kept from step 8 and why.

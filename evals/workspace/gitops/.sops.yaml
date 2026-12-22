@@ -1,0 +1,7 @@
+creation_rules:
+  - path_regex: secrets/staging/.*\.enc\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1stg7qe0x5m2k9d4wz8n3c6v0j5h2l7r4t9y6u3p8s5a2f0g7e4q1xk3mzs
+  - path_regex: secrets/prod/.*\.enc\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1prd4n8v2c6x0z3m7k1j5h9g2f6d0s4a8p3u7y1t5r9e2w6q0l4b8nh5vca

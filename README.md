@@ -37,7 +37,7 @@ ai-loadout/
 | `correctness-review` | Find logic bugs, edge cases, error-path mistakes, broken caller contracts, and test gaps |
 | `appsec-review` | Find vulnerabilities in a change: authorization, injection, path traversal, secrets, supply chain, CI |
 | `issue-alignment` | Verify PR changes align with a GitHub issue's requirements |
-| `adversary-review` | Attack the claims of an ADR, design doc, plan, infra setup, doc, or PR with a reviewer on another model, then verify what it finds |
+| `adversary-review` | Attack the claims and the premise of an ADR, design doc, plan, infra setup, doc, or PR with a reviewer on another model, then verify what it finds |
 | `performance-review` | Find performance bottlenecks, scalability and concurrency risks |
 | `fantasy-waiver-sweep` | Weekly Sleeper waiver sweep: lineup holes, bench audit, league-winner pickups, bids, streamers |
 | `fantasy-start-sit` | Start/sit calls from a lineup screenshot or a Sleeper league, ending with a table of moves |
