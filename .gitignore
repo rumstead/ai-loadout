@@ -13,4 +13,5 @@ evals/workspace/*
 !evals/workspace/adversary/
 !evals/workspace/platform-iam/
 !evals/workspace/adversary-plans/
+!evals/workspace/gitops/
 __pycache__/

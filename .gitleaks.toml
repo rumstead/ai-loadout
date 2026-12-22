@@ -7,3 +7,7 @@ useDefault = true
 id = "sleeper-id"
 description = "Sleeper user or league ID"
 regex = '''\b\d{18,19}\b'''
+
+# The gitops eval fixture holds placeholder SOPS files shaped like Secrets.
+[allowlist]
+paths = ['''^evals/workspace/gitops/secrets/''']

@@ -1,0 +1,12 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: cluster-config
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: ssh://git@git.example.com/platform/cluster-config
+  ref:
+    branch: main
+  secretRef:
+    name: cluster-config-deploy-key

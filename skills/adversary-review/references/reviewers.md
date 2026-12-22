@@ -81,4 +81,4 @@ A subagent that cannot read the scratch directory gets the brief's text as its p
 
 ## Inline
 
-With no CLI reviewer and no subagent tool, finish steps 1 to 5 and write them down first. Then follow the brief yourself and produce its output before you start verifying. The report header says `inline`.
+With no CLI reviewer and no subagent tool, finish steps 1 to 5 and write them down first. Then follow the reviewer's brief yourself, premise questions included, and produce its output before you start verifying. The report header says `inline`.

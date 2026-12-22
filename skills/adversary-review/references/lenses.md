@@ -2,6 +2,16 @@
 
 A lens is one question the reviewer tries to answer with a concrete failure. Pick three to five for the target's types, starting with the first lens of each type. A target with two types takes lenses from both. Copy the question into the brief as written.
 
+## Premise
+
+These are not picks. All three go into every brief, as written, under its `## Premise` heading.
+
+| Question |
+|----------|
+| What problem is the target solving, and what in the repo shows the problem exists? What does doing nothing cost? |
+| What is the smallest change to something the repo already runs that reaches the same goal? |
+| What do other teams with this problem commonly use, and does the target weigh it? |
+
 ## Decision (ADR, RFC, design doc, plan)
 
 | Lens | Question |
@@ -12,7 +22,6 @@ A lens is one question the reviewer tries to answer with a concrete failure. Pic
 | Failure inversion | What exact sequence of events under this design ends in data loss, inconsistent state, or a deadlock? |
 | Reversal | After a month in production, what does undoing this cost, and what cannot be undone? |
 | Scale step | Which claim stops holding at ten times the tenants, data, or request rate, and what breaks first? State the numbers you assumed and where they came from. |
-| Missing alternative | Is there one simpler option that meets the stated context and that the document never weighs? |
 
 ## Infra (Helm, Terraform, manifests, CI, network or access policy)
 
