@@ -25,7 +25,7 @@ while IFS= read -r path; do
       skills[fantasy-start-sit]=1
       skills[fantasy-waiver-sweep]=1
       ;;
-    evals/workspace/golf/*)
+    evals/workspace/golf/* | evals/workspace/golf-findings/*)
       skills[golf-swing-analysis]=1
       ;;
     evals/workspace/adversary/* | evals/workspace/adversary-plans/* | evals/workspace/gitops/* | evals/workspace/platform-iam/* | agents/adversary.agent.md)

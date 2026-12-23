@@ -9,6 +9,7 @@ evals/workspace/*
 !evals/workspace/review/
 !evals/workspace/prs/
 !evals/workspace/golf/
+!evals/workspace/golf-findings/
 !evals/workspace/fantasy/
 !evals/workspace/adversary/
 !evals/workspace/platform-iam/

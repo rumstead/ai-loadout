@@ -62,9 +62,13 @@ Copilot CLI and as `@adversary-review <target>` in OpenCode. A target is a
 path, a PR, a branch, a URL, or nothing for the plan under discussion.
 
 `golf-swing-analysis` also reads a `golfer.md` at the root of your golf-etl
-sessions repo (handicap, usual miss, what you are working on, and a log of past
-sessions), so a chat that cannot read your home directory, such as claude.ai,
-still has it. `golfer.example.md` in the skill folder is the template.
+sessions repo (handicap, usual miss, and what you are working on), so a chat that
+cannot read your home directory, such as claude.ai, still has it. Next to it the
+skill keeps `findings.md`, the status of each swing fault per group of clubs
+with its evidence, and `reads/`, one saved read of each session's frames. A fault stays
+`suspected` until a practice test on the sim confirms it or rules it out.
+`golfer.example.md` and `findings.example.md` in the skill folder are the
+templates.
 
 ### Mods
 

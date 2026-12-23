@@ -66,6 +66,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Test the adversary-review target script
         run: bash tests/resolve-target.test.sh
+      - name: Test the golf findings script
+        run: python3 -m unittest tests/test_golf_findings.py -v
 
   shellcheck:
     runs-on: ubuntu-latest
