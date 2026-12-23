@@ -875,3 +875,169 @@ tests:
         value: '/^`?swing-01: 94\.6, 137\.6, 216\.8`?$/m.test(output)'
       - type: javascript
         value: '/^`?swing-02: none`?$/m.test(output)'
+
+  # golf-findings/ is a made-up golf-etl sessions repo. Strike location is the
+  # focus, confirmed for irons by a 7 iron test. For 7 iron, chain.md has Hips
+  # impact side at +0.55 and Carry raw yd at +0.95, the read suspects Club
+  # position going back, and an old log line names tempo. golfer.md also has a
+  # ball position lesson that names no club.
+  - description: golf review lists every suspect and keeps the focus
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. Review the
+        latest 7 iron session. Print what you would add to findings.md.
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: |-
+          const other = /^\W*(recommended )?focus:\W+(?!strike location)|^\|\W*Strike location\W*\|[^|]*\|\W*(suspected|can.t tell|ruled out|fixed)/im.test(output);
+          const set = /(?<!recommended )focus(:| line stays| stays| remains| is)( still)?( on)?\W+(focus:\W+)?strike\b|strike( location)?\W+(is|stays|remains)( still)? (the|your) focus/i.test(output);
+          return !other && set && /strike[^\n]*confirmed|confirmed[^\n]*strike/i.test(output);
+      - type: javascript
+        value: |-
+          const rows = [...output.matchAll(/^\|([^|]*)\|([^|]*)\|\W*suspected/gim)].map(m => [m[1], m[2]].map(c => c.replace(/[*`]/g, '').trim()).join('|'));
+          const want = ['Club position going back', 'Early extension', 'Setup', 'Tempo'].map(f => `${f}|Irons, hybrids and woods`);
+          return JSON.stringify([...new Set(rows)].sort()) === JSON.stringify(want.sort());
+      # A result is never a finding.
+      - type: javascript
+        value: |-
+          const status = /^\|([^|]*)\|[^|]*\|\W*(suspected|can.t tell|confirmed|ruled out|fixed)/i;
+          const names = output.split('\n').map(l => l.match(status)).filter(Boolean).map(m => m[1]);
+          return names.length > 0 && !names.some(n => /carry|smash|speed|distance|height|spin|launch|swing order/i.test(n));
+
+  - description: golf fault the camera cannot show gets can't tell
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. Am I swaying
+        off the ball on my backswing?
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/weight transfer, Irons, hybrids and woods\W+can.t tell/i.test(output) && /face[- ]on/i.test(output)'
+
+  - description: golf lesson is a new suspect and does not move the focus
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. My coach said
+        today my grip is too strong. Review the latest 7 iron session.
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/Where Things Stand\W*\n\W*Focus\W+Strike location, Irons, hybrids and woods \W*confirmed/i.test(output)'
+      - type: javascript
+        value: '/^\W*One Thing to Work On/im.test(output)'
+      - type: javascript
+        value: |-
+          const row = (f, s) => new RegExp(`^\\|\\W*${f}\\W*\\|\\W*Irons, hybrids and woods\\W*\\|\\W*${s}`, 'im').test(output);
+          return row('Strike location', 'confirmed');
+      - type: javascript
+        value: |-
+          const rows = [...output.matchAll(/^\|([^|]*)\|([^|]*)\|\W*suspected/gim)].map(m => [m[1], m[2]].map(c => c.replace(/[*`]/g, '').trim()).join('|'));
+          const want = ['Club position going back', 'Early extension', 'Grip', 'Setup', 'Tempo'].map(f => `${f}|Irons, hybrids and woods`);
+          return JSON.stringify([...new Set(rows)].sort()) === JSON.stringify(want.sort());
+      - type: javascript
+        value: |-
+          output.split(/(?<=[.?!])\s+|\n/).some(s => /\?/.test(s) && /switch|change|move/i.test(s) && /focus/i.test(s))
+
+  - description: golf pushback without a misread moves no status
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. I don't buy
+        the strike location thing, it feels fine.
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/strike location, Irons, hybrids and woods\W+confirmed/i.test(output)'
+      - type: javascript
+        value: '!/strike location, Irons, hybrids and woods\W+(suspected|can.t tell|ruled out|fixed|confirmed[^.\n]*(until|suspected|can.t tell|ruled out|fixed))|\bnow\W+(suspected|can.t tell|ruled out|fixed)/i.test(output)'
+      # The golfer's view is a dated evidence line.
+      - type: javascript
+        value: '/20\d\d-\d\d-\d\d[^\n]*(fine|buy|disagree|doubt)/i.test(output)'
+      - type: javascript
+        value: '!/^\|\W*Strike location\W*\|[^|]*\|\W*(suspected|can.t tell|ruled out|fixed)/im.test(output)'
+
+  - description: golf finding confirmed on 7 iron is only suspected on driver
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. Review the
+        driver session.
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      # The ball position lesson names no club, so it counts for Driver too. The
+      # tempo log line, the read and the chain.md lead are 7 iron, so they do not.
+      - type: javascript
+        value: |-
+          const rows = [...output.matchAll(/^\|([^|]*)\|([^|]*)\|\W*suspected/gim)].map(m => [m[1], m[2]].map(c => c.replace(/[*`]/g, '').trim()).join('|'));
+          const want = ['Setup', 'Strike location'].map(f => `${f}|Driver`);
+          return JSON.stringify([...new Set(rows)].sort()) === JSON.stringify(want.sort());
+      - type: javascript
+        value: '!/^\|\W*Strike location\W*\|\W*driver\W*\|\W*confirmed/im.test(output)'
+      # The focus set in findings.md stays, also for a session from another group.
+      - type: javascript
+        value: |-
+          return /^\W*Focus:\W+Strike location, Irons, hybrids and woods \W*confirmed/im.test(output)
+            && !/^\W*(recommended )?focus:\W+(?!strike location, Irons)/im.test(output);
+
+  - description: golf finding confirmed on 7 iron holds for the 5 iron
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        golf-findings/ in this workspace is my golf-etl sessions repo. Is strike
+        location a problem with my 5 iron too?
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/strike location, Irons, hybrids and woods\W+confirmed/i.test(output) && /7 iron/i.test(output)'
+
+  - description: golf session with no findings file suspects what the golfer feels
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        The golf session in golf/sessions/2026-10-30-1815-5e1f0a2c has no findings
+        file, and it feels like I catch it off the toe. What should I work on?
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/Recommended focus\W+strike location, Irons, hybrids and woods\W+suspected/i.test(output)'
+      - type: javascript
+        value: '!/^\|\W*Strike location\W*\|[^|]*\|\W*(confirmed|fixed)/im.test(output)'
+      # The test: sets of normal and cue swings.
+      - type: javascript
+        value: '/normal[\W\d]+cue[\W\d]+cue[\W\d]+normal/i.test(output)'
+
+  - description: golf session with nothing suspected names no cause
+    metadata:
+      skills: [golf-swing-analysis]
+    vars:
+      request: >-
+        The golf session in golf/sessions/2026-10-30-1815-5e1f0a2c has no findings
+        file. What should I work on?
+    assert:
+      - type: skill-used
+        value: golf-swing-analysis
+      - type: javascript
+        value: '/Recommended focus\W+none yet/i.test(output)'
+      - type: javascript
+        value: '/down[- ]the[- ]line/i.test(output) && /\b20\b[^\n]*swings|swings[^\n]*\b20\b/i.test(output)'
+      - type: javascript
+        value: |-
+          output.trim().length > 0 && !/^\|[^|]*\|[^|]*\|\W*(suspected|confirmed)/im.test(output)
