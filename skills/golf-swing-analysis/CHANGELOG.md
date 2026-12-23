@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/rumstead/ai-loadout/compare/golf-swing-analysis-v0.7.0...golf-swing-analysis-v0.8.0) (2026-12-23)
+
+
+### Features
+
+* **golf-swing-analysis:** keep findings and confirm them with practice tests ([#63](https://github.com/rumstead/ai-loadout/issues/63)) ([4f3d94c](https://github.com/rumstead/ai-loadout/commit/4f3d94cb850e123b271791cb06d557f18623afe7))
+
 ## [0.7.0](https://github.com/rumstead/ai-loadout/compare/golf-swing-analysis-v0.6.0...golf-swing-analysis-v0.7.0) (2026-12-22)
 
 
